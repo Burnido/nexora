@@ -30,6 +30,13 @@ Server runs on [http://localhost:5000](http://localhost:5000)
 - Distraction blocker
 - Community support
 - Team collaboration
+- Reading practice progress tracking with accuracy, fluency, session history, and CSV export
+
+The reading progress feature records practice measures and offers a recent-session-average estimate
+for the next session. It does not diagnose dyslexia. Its Supabase schema is in
+`backend/migrations/20261129_reading_progress.sql`; that migration has been applied to the Nexora
+Supabase project. `GEMINI_MODEL` can override the backend's default `gemini-3.8-flash` model used
+only to explain progress and suggest practice.
 
 ## Design
 

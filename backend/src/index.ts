@@ -7,6 +7,7 @@ import aiRoutes from './routes/ai.routes'
 import healthRoutes from './routes/health.routes'
 import gamesRoutes from './routes/games.routes'
 import mlRoutes from './routes/ml.routes'
+import readingProgressRoutes from './routes/reading-progress.routes'
 
 dotenv.config()
 
@@ -18,7 +19,7 @@ const corsOptions = {
   origin: true,
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Learner-Access-Token'],
 }
 
 app.use(cors(corsOptions))
@@ -46,6 +47,7 @@ app.use('/api/tasks', taskRoutes)
 app.use('/api/ai', aiRoutes)
 app.use('/api/games', gamesRoutes)
 app.use('/api', mlRoutes)
+app.use('/api/reading-progress', readingProgressRoutes)
 
 // Error handling middleware
 app.use((err: any, req: Request, res: Response, next: NextFunction) => {

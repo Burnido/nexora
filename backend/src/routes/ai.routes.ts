@@ -17,7 +17,7 @@ function initializeGenAI() {
   }
 
   genAI = new GoogleGenerativeAI(apiKey)
-  model = genAI.getGenerativeModel({ model: 'gemini-pro' })
+  model = genAI.getGenerativeModel({ model: process.env.GEMINI_MODEL || 'gemini-3.8-flash' })
 }
 
 // POST /api/ai/chat
