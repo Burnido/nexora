@@ -12,10 +12,10 @@ export default function Home() {
       link: '/games/dot-counting',
     },
     {
-      title: 'Reading Progress',
-      description: 'Practice reading and track accuracy and fluency over time. Progress estimates are not diagnostic.',
+      title: 'Dyslexia Assessment',
+      description: 'Explore reading fluency and visual pattern activities at your own pace.',
       category: 'Reading',
-      link: '/dyslexia-progress',
+      link: '/games/ocean-explorer',
     },
     {
       title: 'Dysgraphia Assessment',
