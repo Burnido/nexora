@@ -204,7 +204,7 @@ router.post('/ocean-explorer/onboarding', async (req: Request, res: Response) =>
   }
 })
 
-// Save game session scores — creates/links school, student, and screening_test
+// Save game score and response metrics while retaining the existing assessment record flow.
 router.post('/ocean-explorer/scores', async (req: Request, res: Response) => {
   const playerName = getRequiredText(req.body.player_name)
   const playerAge = parseOptionalNumber(req.body.player_age)
@@ -216,17 +216,54 @@ router.post('/ocean-explorer/scores', async (req: Request, res: Response) => {
   const contactPerson = getOptionalText(req.body.contact_person)
   const onboardingSessionId = parseOptionalNumber(req.body.onboarding_session_id)
   const studentIdFromBody = getOptionalText(req.body.student_id)
+  const submittedRounds = req.body.rounds
+  let roundData: Array<{
+    round: number
+    target_letter: string
+    selected_letter: string
+    correct: boolean
+    response_time_ms: number
+  }> | null = null
+  let correctAnswers = Math.round(score)
+  let averageCorrectResponseTimeMs: number | null = null
 
-  console.log('SCORE SAVE REQUEST:', {
-    playerName,
-    playerAge,
-    gender,
-    seaBuddy,
-    score,
-    schoolName,
-    studentIdFromBody,
-    onboardingSessionId,
-  })
+  if (!Number.isInteger(score) || score < 0 || score > MAX_ROUNDS) {
+    return res.status(400).json({ error: 'Score must be a whole number from 0 to 10' })
+  }
+
+  if (submittedRounds !== undefined) {
+    if (
+      !Array.isArray(submittedRounds) ||
+      submittedRounds.length !== MAX_ROUNDS ||
+      submittedRounds.some((round, index) =>
+        round?.round !== index + 1 ||
+        !/^[A-Z]$/.test(round?.target_letter) ||
+        !/^[A-Z]$/.test(round?.selected_letter) ||
+        typeof round?.correct !== 'boolean' ||
+        round.correct !== (round.target_letter === round.selected_letter) ||
+        !Number.isInteger(round?.response_time_ms) ||
+        round.response_time_ms < 0 ||
+        round.response_time_ms > 600000
+      )
+    ) {
+      return res.status(400).json({ error: 'Ten valid round results with response times are required' })
+    }
+    roundData = submittedRounds.map((round) => ({
+      round: round.round,
+      target_letter: round.target_letter,
+      selected_letter: round.selected_letter,
+      correct: round.correct,
+      response_time_ms: round.response_time_ms,
+    }))
+    correctAnswers = roundData.filter((round) => round.correct).length
+    if (correctAnswers !== score) {
+      return res.status(400).json({ error: 'Score must match the number of correct round answers' })
+    }
+    const correctTimes = roundData.filter((round) => round.correct).map((round) => round.response_time_ms)
+    averageCorrectResponseTimeMs = correctTimes.length
+      ? Math.round((correctTimes.reduce((sum, time) => sum + time, 0) / correctTimes.length) * 100) / 100
+      : null
+  }
 
   if (!playerName && !studentIdFromBody) {
     console.error('SCORE SAVE ERROR: Missing player_name and student_id')
@@ -285,6 +322,60 @@ router.post('/ocean-explorer/scores', async (req: Request, res: Response) => {
       studentId = studentResult.rows[0].student_id
     }
 
+    const performanceSession = await client.query(
+      `INSERT INTO public.ocean_explorer_performance_sessions
+         (student_id, score, correct_answers, average_correct_response_time_ms, round_data)
+       VALUES ($1, $2, $3, $4, $5::jsonb)
+       RETURNING session_id, created_at`,
+      [studentId, score, correctAnswers, averageCorrectResponseTimeMs, roundData ? JSON.stringify(roundData) : null]
+    )
+
+    const performanceSessionId = performanceSession.rows[0].session_id
+    const recentPerformance = await client.query(
+      `SELECT score, average_correct_response_time_ms
+       FROM public.ocean_explorer_performance_sessions
+       WHERE student_id = $1
+       ORDER BY created_at DESC
+       LIMIT 3`,
+      [studentId]
+    )
+
+    let prediction: {
+      next_score: number
+      next_correct_response_time_ms: number | null
+      history_count: number
+      method: string
+    } | null = null
+
+    if (recentPerformance.rowCount === 3) {
+      const recentScores = recentPerformance.rows.map((row: any) => Number(row.score))
+      const nextScore = Math.round((recentScores.reduce((sum: number, value: number) => sum + value, 0) / 3) * 100) / 100
+      const recentTimes = recentPerformance.rows
+        .map((row: any) => row.average_correct_response_time_ms)
+        .filter((value: string | number | null) => value !== null)
+        .map((value: string | number) => Number(value))
+      const nextResponseTime = recentTimes.length === 3
+        ? Math.round((recentTimes.reduce((sum: number, value: number) => sum + value, 0) / 3) * 100) / 100
+        : null
+
+      await client.query(
+        `UPDATE public.ocean_explorer_performance_sessions
+         SET predicted_next_score = $1,
+             predicted_next_response_time_ms = $2,
+             prediction_history_count = 3,
+             prediction_method = 'recent_3_session_average'
+         WHERE session_id = $3`,
+        [nextScore, nextResponseTime, performanceSessionId]
+      )
+
+      prediction = {
+        next_score: nextScore,
+        next_correct_response_time_ms: nextResponseTime,
+        history_count: 3,
+        method: 'recent_3_session_average',
+      }
+    }
+
     const normalizedScore = Math.min(1, Math.max(0, score / MAX_ROUNDS))
 
     const resultStatus = normalizedScore >= 0.7 ? 'Low Risk' : 'High Risk'
@@ -334,6 +425,11 @@ router.post('/ocean-explorer/scores', async (req: Request, res: Response) => {
       message: 'Assessment saved successfully',
       student_id: studentId,
       school_id: schoolId,
+      performance_session_id: performanceSessionId,
+      performance_recorded_at: performanceSession.rows[0].created_at,
+      correct_answers: correctAnswers,
+      average_correct_response_time_ms: averageCorrectResponseTimeMs,
+      prediction,
       session_id: savedSessionId,
       test_id: testResult.rows[0].test_id,
       result_status: resultStatus,

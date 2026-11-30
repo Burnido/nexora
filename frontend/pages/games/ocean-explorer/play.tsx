@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/router'
 import Head from 'next/head'
 import {
@@ -10,6 +10,19 @@ import { getApiUrl } from '@/lib/api-url'
 
 const MAX_ROUNDS = 10
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')
+type RoundResult = {
+  round: number
+  target_letter: string
+  selected_letter: string
+  correct: boolean
+  response_time_ms: number
+}
+type PerformancePrediction = {
+  next_score: number
+  next_correct_response_time_ms: number | null
+  history_count: number
+  method: string
+}
 
 function getRandomLetters(target: string, count: number) {
   const letters = [target]
@@ -39,6 +52,12 @@ export default function BubbleBayPlay() {
   const [finalScore, setFinalScore] = useState<number | null>(null)
   const [isInitializing, setIsInitializing] = useState(true)
   const [initError, setInitError] = useState('')
+  const [prediction, setPrediction] = useState<PerformancePrediction | null>(null)
+  const [averageCorrectResponseTime, setAverageCorrectResponseTime] = useState<number | null>(null)
+  const [performanceSessionId, setPerformanceSessionId] = useState('')
+  const [performanceRecordedAt, setPerformanceRecordedAt] = useState('')
+  const roundStartedAt = useRef(0)
+  const roundResults = useRef<RoundResult[]>([])
 
   // Initialize game / load player info
   useEffect(() => {
@@ -79,6 +98,7 @@ export default function BubbleBayPlay() {
     setTargetLetter(randTarget)
     setOptions(getRandomLetters(randTarget, 4))
     setShowFeedback(null)
+    roundStartedAt.current = performance.now()
     playHintAudio(randTarget)
   }
 
@@ -94,7 +114,20 @@ export default function BubbleBayPlay() {
   const handleBubbleClick = (letter: string) => {
     if (showFeedback || gameOver) return
 
-    if (letter === targetLetter) {
+    const answeredCorrect = letter === targetLetter
+    const responseTime = Math.max(0, Math.round(performance.now() - roundStartedAt.current))
+    roundResults.current = [
+      ...roundResults.current,
+      {
+        round: currentRound,
+        target_letter: targetLetter,
+        selected_letter: letter,
+        correct: answeredCorrect,
+        response_time_ms: responseTime,
+      },
+    ]
+
+    if (answeredCorrect) {
       setShowFeedback('Correct')
       setScore((s) => s + 1)
       nextRound(true)
@@ -114,12 +147,12 @@ export default function BubbleBayPlay() {
       } else {
         setFinalScore(roundScoreAfterAnswer)
         setGameOver(true)
-        saveScore(roundScoreAfterAnswer)
+        saveScore(roundScoreAfterAnswer, roundResults.current)
       }
     }, 1500)
   }
 
-  const saveScore = async (scoreToSave: number) => {
+  const saveScore = async (scoreToSave: number, rounds = roundResults.current) => {
     if (!playerData || isSaving) return
     setIsSaving(true)
     setSaveError('')
@@ -139,6 +172,7 @@ export default function BubbleBayPlay() {
           gender: playerData.gender,
           sea_buddy: playerData.buddy,
           score: scoreToSave,
+          rounds,
           school_name: playerData.school_name,
           school_location: playerData.school_location,
           contact_person: playerData.contact_person,
@@ -150,6 +184,12 @@ export default function BubbleBayPlay() {
         const errorText = await response.text()
         throw new Error(`Server error (${response.status}): ${errorText}`)
       }
+
+      const saved = await response.json()
+      setPrediction(saved.prediction || null)
+      setAverageCorrectResponseTime(saved.average_correct_response_time_ms ?? null)
+      setPerformanceSessionId(saved.performance_session_id || '')
+      setPerformanceRecordedAt(saved.performance_recorded_at || '')
 
       console.log('Score saved successfully')
       setIsSaved(true)
@@ -172,6 +212,48 @@ export default function BubbleBayPlay() {
     } finally {
       setIsSaving(false)
     }
+  }
+
+  const downloadSessionCsv = () => {
+    const escapeCsv = (value: string | number | boolean | null) =>
+      `"${String(value ?? '').replace(/"/g, '""')}"`
+    const headers = [
+      'session_id',
+      'session_recorded_at',
+      'round',
+      'target_letter',
+      'selected_letter',
+      'was_correct',
+      'response_time_ms',
+      'session_score_out_of_10',
+      'average_correct_response_time_ms',
+      'predicted_next_score_out_of_10',
+      'predicted_next_correct_response_time_ms',
+      'prediction_history_sessions',
+      'prediction_method',
+    ]
+    const rows = roundResults.current.map((result) => [
+      performanceSessionId,
+      performanceRecordedAt,
+      result.round,
+      result.target_letter,
+      result.selected_letter,
+      result.correct,
+      result.response_time_ms,
+      finalScore ?? score,
+      averageCorrectResponseTime,
+      prediction?.next_score ?? null,
+      prediction?.next_correct_response_time_ms ?? null,
+      prediction?.history_count ?? null,
+      prediction?.method ?? null,
+    ])
+    const csv = [headers, ...rows].map((row) => row.map(escapeCsv).join(',')).join('\r\n')
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `ocean-explorer-session-${performanceSessionId || 'current'}.csv`
+    link.click()
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
 
   if (isInitializing) {
@@ -235,6 +317,31 @@ export default function BubbleBayPlay() {
           <p className="text-2xl mb-6">
             You scored {finalScore ?? score} / {MAX_ROUNDS}
           </p>
+          <p className="mb-4 text-sm text-slate-600">
+            Correct answers: {roundResults.current.filter((result) => result.correct).length} / {MAX_ROUNDS}
+            {averageCorrectResponseTime !== null && (
+              <> · Average response time on correct answers: {(averageCorrectResponseTime / 1000).toFixed(2)} sec</>
+            )}
+          </p>
+          {isSaved && (
+            <div className="mb-5 border border-blue-100 bg-blue-50 p-4 text-left text-sm text-slate-700">
+              {prediction ? (
+                <>
+                  <p className="font-bold text-blue-800">Next game performance estimate</p>
+                  <p className="mt-1">Expected score: {prediction.next_score.toFixed(1)} / {MAX_ROUNDS}</p>
+                  {prediction.next_correct_response_time_ms !== null && (
+                    <p>Expected response time on correct answers: {(prediction.next_correct_response_time_ms / 1000).toFixed(2)} sec</p>
+                  )}
+                  {prediction.next_correct_response_time_ms === null && (
+                    <p>Response-time estimate will appear after three sessions with correct answers.</p>
+                  )}
+                  <p className="mt-2 text-xs">Based on the average of the last three game sessions. This estimates game performance only; it does not assess or diagnose dyslexia.</p>
+                </>
+              ) : (
+                <p>Performance estimates will appear after three saved game sessions. This tracks game performance only; it does not assess or diagnose dyslexia.</p>
+              )}
+            </div>
+          )}
           <div className="text-6xl mb-8">
             {playerData?.buddy === 'fish' ? '🐟' : playerData?.buddy === 'turtle' ? '🐢' : '⚓'}
           </div>
@@ -251,12 +358,20 @@ export default function BubbleBayPlay() {
               </button>
             </div>
           ) : isSaved ? (
-            <button
-              onClick={() => router.push('/games/ocean-explorer')}
-              className="px-6 py-3 bg-cyan-500 text-white font-bold rounded-lg hover:bg-cyan-600 w-full"
-            >
-              Play Again
-            </button>
+            <div className="space-y-3">
+              <button
+                onClick={downloadSessionCsv}
+                className="px-6 py-3 border border-cyan-500 text-cyan-700 font-bold hover:bg-cyan-50 w-full"
+              >
+                Download session CSV
+              </button>
+              <button
+                onClick={() => router.push('/games/ocean-explorer')}
+                className="px-6 py-3 bg-cyan-500 text-white font-bold rounded-lg hover:bg-cyan-600 w-full"
+              >
+                Play Again
+              </button>
+            </div>
           ) : (
             <p className="text-slate-500">Finalizing save...</p>
           )}
