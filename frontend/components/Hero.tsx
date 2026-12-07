@@ -1,5 +1,6 @@
 import React from 'react'
 import Link from 'next/link'
+import HeroMotionGraphic from './HeroMotionGraphic'
 
 export default function Hero() {
   return (
@@ -7,6 +8,7 @@ export default function Hero() {
       <div aria-hidden="true" className="home-hero-grid pointer-events-none absolute inset-0" />
 
       <div className="container-wide relative flex flex-col items-center">
+        <HeroMotionGraphic />
         <p className="mb-5 text-sm font-semibold tracking-wide text-marigold-300 md:text-base">
           Learning and focus, at your pace
         </p>

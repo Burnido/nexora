@@ -7,9 +7,9 @@ export default function Home() {
   const games = [
     {
       title: 'Dyscalculia Assessment',
-      description: 'Practice number sense and basic math reasoning with dot-counting activities.',
+      description: 'Explore eight number-sense activities with age-based recommendations and a session report.',
       category: 'Number sense',
-      link: '/games/dot-counting',
+      link: '/dyscalculia',
     },
     {
       title: 'Dyslexia Assessment',

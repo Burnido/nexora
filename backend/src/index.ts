@@ -8,6 +8,7 @@ import healthRoutes from './routes/health.routes'
 import gamesRoutes from './routes/games.routes'
 import mlRoutes from './routes/ml.routes'
 import readingProgressRoutes from './routes/reading-progress.routes'
+import dyscalculiaRoutes from './routes/dyscalculia.routes'
 
 dotenv.config()
 
@@ -48,6 +49,7 @@ app.use('/api/ai', aiRoutes)
 app.use('/api/games', gamesRoutes)
 app.use('/api', mlRoutes)
 app.use('/api/reading-progress', readingProgressRoutes)
+app.use('/api/dyscalculia', dyscalculiaRoutes)
 
 // Error handling middleware
 app.use((err: any, req: Request, res: Response, next: NextFunction) => {
