@@ -24,10 +24,10 @@ export default function Home() {
       link: '/assessment',
     },
     {
-      title: 'Focus Tools',
-      description: 'Find planning and focus support in Nexora’s AI Studio.',
-      category: 'Focus',
-      link: '/ai',
+      title: 'ADHD Assessment',
+      description: 'Explore attention, pause, and response cues through three short space-themed games.',
+      category: 'Attention & response',
+      link: '/adhd',
     },
   ]
 
@@ -37,7 +37,7 @@ export default function Home() {
         <title>Nexora | Learning and focus tools</title>
         <meta
           name="description"
-          content="Explore activities for number sense, reading, writing, and everyday focus with Nexora."
+          content="Explore playful activities for number sense, reading, writing, and attention with Nexora."
         />
       </Head>
 

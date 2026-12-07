@@ -22,7 +22,7 @@ export default function Hero() {
 
         <div className="mt-9 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
           <Link href="#games" className="btn hero-primary">
-            Explore activities
+            Start your journey
           </Link>
         </div>
 

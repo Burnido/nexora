@@ -154,35 +154,36 @@ export default function DysgraphiaLanding() {
   }
 
   return (
-    <div className="min-h-screen bg-navy-950 text-white">
+    <div className="dysgraphia-page min-h-screen bg-navy-950 text-white">
       <Header />
-      <main className="py-16 container-narrow">
-        <div className="max-w-3xl mx-auto bg-navy-800 rounded-lg p-8 border border-navy-700">
+      <main className="dysgraphia-main py-16 container-narrow">
+        <div className="dysgraphia-panel max-w-3xl mx-auto bg-navy-800 rounded-lg p-8 border border-navy-700">
           <div className="flex items-start gap-6">
-            <div className="w-20 h-20 rounded-md bg-gradient-to-br from-orange-500 to-pink-500 flex items-center justify-center text-3xl">🚀</div>
+            <div className="dysgraphia-icon w-20 h-20 rounded-md bg-gradient-to-br from-orange-500 to-pink-500 flex items-center justify-center text-3xl">✍️</div>
             <div>
+              <p className="dysgraphia-eyebrow">Writing &amp; expression</p>
               <h1 className="text-3xl font-bold">Dysgraphia Assessment</h1>
-              <p className="text-navy-200 mt-2">AI-powered handwriting analysis in a galactic setting to detect writing challenges</p>
-              <div className="flex gap-2 mt-4">
-                <span className="px-3 py-1 bg-navy-700 rounded-full text-xs">Motor Coordination</span>
-                <span className="px-3 py-1 bg-navy-700 rounded-full text-xs">Writing Fluency</span>
-                <span className="px-3 py-1 bg-navy-700 rounded-full text-xs">Letter Shape & Stroke</span>
+              <p className="text-navy-200 mt-2">A guided writing activity with handwriting analysis to help you notice patterns in writing.</p>
+              <div className="dysgraphia-tags flex gap-2 mt-4">
+                <span className="px-3 py-1 bg-navy-700 rounded-full text-xs">Motor coordination</span>
+                <span className="px-3 py-1 bg-navy-700 rounded-full text-xs">Writing fluency</span>
+                <span className="px-3 py-1 bg-navy-700 rounded-full text-xs">Letter shape &amp; stroke</span>
               </div>
             </div>
           </div>
 
           {step === 0 && (
             <div className="mt-8">
-              <div className="bg-navy-900 p-6 rounded-md">
+              <div className="dysgraphia-activity-card bg-navy-900 p-6 rounded-md">
                 <h2 className="text-xl font-semibold">Space Writing Adventure</h2>
                 <p className="text-navy-300 mt-2">Let's start our journey through time and space!</p>
 
                 <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <input className="p-3 rounded bg-navy-800" placeholder="Enter your name" value={name} onChange={e => setName(e.target.value)} />
-                  <input className="p-3 rounded bg-navy-800" placeholder="Age (7-11)" value={age} onChange={e => setAge(e.target.value)} />
+                  <input aria-label="Name" className="dysgraphia-input p-3 rounded bg-navy-800" placeholder="Enter your name" value={name} onChange={e => setName(e.target.value)} />
+                  <input aria-label="Age" inputMode="numeric" className="dysgraphia-input p-3 rounded bg-navy-800" placeholder="Age (7-11)" value={age} onChange={e => setAge(e.target.value)} />
                 </div>
 
-                <button className="mt-6 w-full py-3 bg-gradient-to-r from-purple-500 to-indigo-500 rounded disabled:cursor-not-allowed disabled:opacity-60" onClick={startAdventure}>
+                <button className="dysgraphia-primary-action mt-6 w-full py-3 bg-gradient-to-r from-purple-500 to-indigo-500 rounded disabled:cursor-not-allowed disabled:opacity-60" onClick={startAdventure}>
                 {studentId ? 'Continue Adventure' : 'Start Adventure!'}
                 </button>
                 {detailsError && <p className="mt-3 text-sm text-red-300">{detailsError}</p>}
@@ -195,7 +196,7 @@ export default function DysgraphiaLanding() {
               <h3 className="text-lg font-semibold">Warm-up Exercises</h3>
               <p className="text-navy-300 mt-1">Practice a bit before our big adventure</p>
 
-              <div className="mt-6 bg-navy-900 p-6 rounded">
+              <div className="dysgraphia-activity-card mt-6 bg-navy-900 p-6 rounded">
                 <p className="text-center text-navy-100">{prompts[0]}</p>
                 <div className="mt-6 flex justify-between items-center">
                   <div className="text-sm text-navy-400">Prompt 1 of 3</div>
@@ -203,7 +204,7 @@ export default function DysgraphiaLanding() {
                 </div>
               </div>
 
-              <div className="mt-6 bg-navy-900 p-6 rounded">
+              <div className="dysgraphia-activity-card mt-6 bg-navy-900 p-6 rounded">
                 <p className="text-center text-navy-100">{prompts[1]}</p>
                 <div className="mt-6 flex justify-between items-center">
                   <div className="text-sm text-navy-400">Prompt 2 of 3</div>
@@ -211,7 +212,7 @@ export default function DysgraphiaLanding() {
                 </div>
               </div>
 
-              <div className="mt-6 bg-navy-900 p-6 rounded">
+              <div className="dysgraphia-activity-card mt-6 bg-navy-900 p-6 rounded">
                 <p className="text-center text-navy-100">{prompts[2]}</p>
                 <div className="mt-6 flex justify-between items-center">
                   <div className="text-sm text-navy-400">Prompt 3 of 3</div>
@@ -227,24 +228,24 @@ export default function DysgraphiaLanding() {
               <p className="text-navy-300">Write down the paragraphs shown. When finished, upload your handwriting for analysis.</p>
 
               <div className="mt-6 grid gap-4">
-                <div className="bg-navy-900 p-6 rounded"> 
+                <div className="dysgraphia-activity-card bg-navy-900 p-6 rounded">
                   <h4 className="font-semibold">Ancient Egypt</h4>
                   <p className="text-navy-300 mt-2">Ancient Egyptians built massive pyramids as tombs for their pharaohs. They used simple tools but created amazing structures...</p>
                 </div>
 
-                <div className="bg-navy-900 p-6 rounded"> 
+                <div className="dysgraphia-activity-card bg-navy-900 p-6 rounded">
                   <h4 className="font-semibold">Medieval Castle</h4>
                   <p className="text-navy-300 mt-2">Medieval knights protected their castles and villages. They trained from childhood to fight with swords and ride horses...</p>
                 </div>
 
-                <div className="bg-navy-900 p-6 rounded"> 
+                <div className="dysgraphia-activity-card bg-navy-900 p-6 rounded">
                   <h4 className="font-semibold">Final</h4>
                   <p className="text-navy-300 mt-2">Congratulations, you completed the space writing adventure! Upload your handwritten samples for analysis.</p>
                 </div>
 
-                <div className="bg-navy-900 p-6 rounded border border-navy-700 flex flex-col gap-5">
-                  <label className="group flex cursor-pointer flex-col items-center justify-center gap-3 border border-dashed border-navy-600 bg-navy-800/60 px-6 py-8 text-center transition-colors hover:border-purple-400 hover:bg-navy-800">
-                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-purple-500/15 text-2xl text-purple-300">↑</span>
+                <div className="dysgraphia-activity-card bg-navy-900 p-6 rounded border border-navy-700 flex flex-col gap-5">
+                  <label className="dysgraphia-upload group flex cursor-pointer flex-col items-center justify-center gap-3 border border-dashed border-navy-600 bg-navy-800/60 px-6 py-8 text-center transition-colors hover:border-purple-400 hover:bg-navy-800">
+                    <span className="dysgraphia-upload-icon flex h-12 w-12 items-center justify-center rounded-full bg-purple-500/15 text-2xl text-purple-300">↑</span>
                     <span className="font-medium text-navy-100">Upload handwritten samples</span>
                     <span className="text-sm text-navy-400">PNG, JPG, or JPEG · You can select multiple images</span>
                     <input className="sr-only" type="file" accept="image/*" multiple onChange={handleFileChange} />
@@ -261,7 +262,7 @@ export default function DysgraphiaLanding() {
                     </div>
                   )}
 
-                  <button className="mt-1 flex items-center justify-center gap-2 rounded bg-gradient-to-r from-green-500 to-emerald-500 px-4 py-3 font-semibold text-white transition-all hover:from-green-400 hover:to-emerald-400 disabled:cursor-not-allowed disabled:opacity-60" onClick={uploadAndPredict} disabled={loading || files.length === 0}>
+                  <button className="dysgraphia-primary-action mt-1 flex items-center justify-center gap-2 rounded bg-gradient-to-r from-green-500 to-emerald-500 px-4 py-3 font-semibold text-white transition-all hover:from-green-400 hover:to-emerald-400 disabled:cursor-not-allowed disabled:opacity-60" onClick={uploadAndPredict} disabled={loading || files.length === 0}>
                     {loading && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />}
                     {loading ? 'Analyzing samples...' : files.length > 0 ? `Analyze ${files.length} sample${files.length === 1 ? '' : 's'}` : 'Choose samples to analyze'}
                   </button>
@@ -323,7 +324,7 @@ export default function DysgraphiaLanding() {
             </div>
           )}
 
-          <div className="mt-8 flex justify-between">
+          <div className="dysgraphia-navigation mt-8 flex justify-between">
             <button className="px-4 py-2 bg-navy-700 rounded" onClick={() => setStep(Math.max(0, step - 1))}>Back</button>
             {step < 4 && (<button className="px-4 py-2 bg-navy-700 rounded" onClick={() => setStep(step + 1)}>Skip →</button>)}
           </div>

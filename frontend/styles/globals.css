@@ -338,6 +338,389 @@ a:hover {
   }
 }
 
+/* Dysgraphia assessment: keep the existing steps, bring the page into Nexora's palette. */
+.dysgraphia-page {
+  min-height: 100vh;
+  background: #f4f7f3 !important;
+  color: #1f2d27 !important;
+}
+
+.dysgraphia-page .dysgraphia-main {
+  max-width: 1120px;
+  padding-top: clamp(2.5rem, 6vw, 5rem);
+  padding-bottom: clamp(3rem, 7vw, 6rem);
+}
+
+.dysgraphia-page .dysgraphia-panel {
+  max-width: 900px;
+  padding: clamp(1.25rem, 4vw, 3rem);
+  border: 1px solid #d4e0d6 !important;
+  border-top: 4px solid #f2c94c !important;
+  border-radius: 0 !important;
+  background: #fffdf9 !important;
+  box-shadow: 0 18px 48px rgba(31, 45, 39, 0.07);
+  color: #1f2d27 !important;
+}
+
+.dysgraphia-page .dysgraphia-icon {
+  width: 4rem;
+  height: 4rem;
+  flex: 0 0 4rem;
+  border: 1px solid #d4e0d6;
+  border-radius: 0 !important;
+  background: #eaf1eb !important;
+  color: #476b50;
+  font-size: 1.6rem;
+}
+
+.dysgraphia-eyebrow {
+  margin-bottom: 0.4rem;
+  color: #476b50;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.dysgraphia-page h1,
+.dysgraphia-page h2,
+.dysgraphia-page h3,
+.dysgraphia-page h4 {
+  color: #1f2d27 !important;
+  letter-spacing: -0.025em;
+}
+
+.dysgraphia-page h1 { font-size: clamp(1.8rem, 4vw, 2.5rem); line-height: 1.12; }
+.dysgraphia-page p { line-height: 1.65; }
+.dysgraphia-page .text-navy-200,
+.dysgraphia-page .text-navy-300,
+.dysgraphia-page .text-navy-400 { color: #52665a !important; }
+
+.dysgraphia-page .dysgraphia-tags { flex-wrap: wrap; gap: 0.5rem; }
+.dysgraphia-page .dysgraphia-tags span {
+  border: 1px solid #d4e0d6;
+  border-radius: 999px !important;
+  background: #f2f6f1 !important;
+  color: #3f5d47 !important;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.dysgraphia-page .dysgraphia-activity-card {
+  border: 1px solid #dce6dd;
+  border-radius: 0 !important;
+  background: #f5f8f4 !important;
+  color: #1f2d27 !important;
+}
+
+.dysgraphia-page .dysgraphia-input {
+  min-height: 3.25rem;
+  border: 1px solid #c5d4c8;
+  border-radius: 0 !important;
+  background: #fffdf9 !important;
+  color: #1f2d27 !important;
+  outline: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.dysgraphia-page .dysgraphia-input::placeholder { color: #78877d; }
+.dysgraphia-page .dysgraphia-input:focus {
+  border-color: #476b50;
+  box-shadow: 0 0 0 3px rgba(71, 107, 80, 0.15);
+}
+
+.dysgraphia-page .dysgraphia-primary-action {
+  min-height: 3.25rem;
+  border: 1px solid #476b50;
+  border-radius: 0 !important;
+  background: #476b50 !important;
+  color: #fffdf9 !important;
+  font-weight: 650;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.dysgraphia-page .dysgraphia-primary-action:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: #1f2d27;
+  background: #1f2d27 !important;
+}
+
+.dysgraphia-page button.bg-purple-600,
+.dysgraphia-page button.bg-gradient-to-r:not(.dysgraphia-primary-action) {
+  min-height: 2.75rem;
+  border: 1px solid #476b50;
+  border-radius: 0 !important;
+  background: #476b50 !important;
+  color: #fffdf9 !important;
+  font-weight: 600;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.dysgraphia-page button.bg-purple-600:hover,
+.dysgraphia-page button.bg-gradient-to-r:not(.dysgraphia-primary-action):hover {
+  transform: translateY(-1px);
+  border-color: #1f2d27;
+  background: #1f2d27 !important;
+}
+
+.dysgraphia-page button.bg-navy-700 {
+  border: 1px solid #c5d4c8;
+  border-radius: 0 !important;
+  background: #fffdf9 !important;
+  color: #274331 !important;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.dysgraphia-page button.bg-navy-700:hover {
+  border-color: #476b50;
+  background: #eaf1eb !important;
+}
+
+.dysgraphia-page .dysgraphia-upload {
+  min-height: 11rem;
+  border-color: #a9c1ae !important;
+  border-radius: 0 !important;
+  background: #fbfcf9 !important;
+  color: #1f2d27 !important;
+}
+
+.dysgraphia-page .dysgraphia-upload:hover {
+  border-color: #476b50 !important;
+  background: #f1f6f1 !important;
+}
+
+.dysgraphia-page .dysgraphia-upload-icon {
+  border-radius: 0 !important;
+  background: #eaf1eb !important;
+  color: #476b50 !important;
+}
+
+.dysgraphia-page .dysgraphia-navigation { gap: 0.75rem; }
+.dysgraphia-page .dysgraphia-navigation button { min-width: 6rem; }
+
+@media (max-width: 640px) {
+  .dysgraphia-page .dysgraphia-panel { padding: 1.25rem; }
+  .dysgraphia-page .dysgraphia-main { padding-left: 1rem; padding-right: 1rem; }
+  .dysgraphia-page .dysgraphia-panel > .flex.items-start { gap: 1rem; }
+  .dysgraphia-page .dysgraphia-icon { width: 3rem; height: 3rem; flex-basis: 3rem; font-size: 1.3rem; }
+  .dysgraphia-page .dysgraphia-activity-card { padding: 1rem; }
+}
+
+/* ADHD assessment flow */
+.adhd-assessment {
+  min-height: calc(100vh - 5rem);
+  color: #1f2d27;
+}
+
+.adhd-shell { max-width: 1120px; }
+
+.adhd-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 0.52fr);
+  align-items: end;
+  gap: 2rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid #c5dccb;
+}
+
+.adhd-eyebrow,
+.adhd-kicker {
+  margin-bottom: 0.65rem;
+  color: #476b50;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.17em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.adhd-header h1 {
+  margin: 0;
+  color: #1f2d27;
+  font-size: clamp(2.1rem, 5vw, 3.4rem);
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  line-height: 1.06;
+}
+
+.adhd-intro {
+  max-width: 44rem;
+  margin-top: 1rem;
+  color: #364d3d;
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.adhd-family-note {
+  padding: 1rem 1.25rem;
+  border-left: 4px solid #d6aa2b;
+  background: #fff5cc;
+}
+
+.adhd-family-note span,
+.adhd-report-note strong { color: #1f2d27; font-size: 0.85rem; font-weight: 700; }
+.adhd-family-note p,
+.adhd-report-note p { margin-top: 0.35rem; color: #52665a; font-size: 0.83rem; line-height: 1.65; }
+
+.adhd-step-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.75rem 0 0;
+  color: #85968a;
+  font-size: 0.74rem;
+  letter-spacing: 0.05em;
+}
+
+.adhd-step-indicator span { display: flex; align-items: center; gap: 0.45rem; white-space: nowrap; }
+.adhd-step-indicator b { font-weight: 500; letter-spacing: 0; }
+.adhd-step-indicator span.is-current { color: #1f2d27; font-weight: 700; }
+.adhd-step-indicator span.is-complete { color: #476b50; }
+.adhd-step-indicator i { height: 1px; flex: 1; background: #d4e0d6; }
+
+.adhd-content { margin-top: 2rem; }
+.adhd-content h2 { color: #1f2d27; font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 650; letter-spacing: -0.035em; line-height: 1.2; }
+.adhd-supporting { margin-top: 0.5rem; color: #52665a; font-size: 0.94rem; line-height: 1.6; }
+
+.adhd-age-card {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  gap: 1.5rem;
+  max-width: 760px;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid #d4e0d6;
+  border-top: 3px solid #f2c94c;
+  background: #fffdf9;
+}
+
+.adhd-card-icon,
+.adhd-game-icon,
+.adhd-result-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #476b50;
+  background: #eaf1eb;
+}
+
+.adhd-card-icon { width: 3.5rem; height: 3.5rem; font-size: 1.6rem; }
+.adhd-label { display: block; margin-top: 1.5rem; color: #1f2d27; font-size: 0.84rem; font-weight: 650; }
+.adhd-age-row { display: flex; gap: 0.75rem; margin-top: 0.45rem; }
+.adhd-age-row input {
+  width: 9rem;
+  min-height: 3.1rem;
+  border: 1px solid #a8cab1;
+  background: #fffdf9;
+  padding: 0.7rem 0.85rem;
+  color: #1f2d27;
+  outline: none;
+}
+.adhd-age-row input:focus { border-color: #476b50; box-shadow: 0 0 0 3px rgba(71, 107, 80, 0.15); }
+.adhd-age-row input[aria-invalid="true"] { border-color: #a13b32; }
+.adhd-primary-button,
+.adhd-secondary-button {
+  display: inline-flex;
+  min-height: 3.1rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  border: 1px solid #476b50;
+  padding: 0.7rem 1.1rem;
+  font-size: 0.88rem;
+  font-weight: 650;
+  text-align: center;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+.adhd-primary-button { background: #476b50; color: #fffdf9; }
+.adhd-primary-button:hover { transform: translateY(-1px); border-color: #1f2d27; background: #1f2d27; }
+.adhd-secondary-button { background: transparent; color: #36513d; }
+.adhd-secondary-button:hover { background: #eaf1eb; }
+.adhd-error { margin-top: 0.55rem; color: #9d342c; font-size: 0.84rem; }
+
+.adhd-section-heading,
+.adhd-playing-top { display: flex; align-items: end; justify-content: space-between; gap: 1.5rem; }
+.adhd-game-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+.adhd-game-card { display: flex; min-height: 19rem; flex-direction: column; border: 1px solid #d4e0d6; background: #fffdf9; padding: 1.25rem; transition: border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease; }
+.adhd-game-card:hover { transform: translateY(-2px); border-color: #8fb899; box-shadow: 0 12px 28px rgba(31, 45, 39, 0.06); }
+.adhd-game-card-top { display: flex; align-items: center; justify-content: space-between; }
+.adhd-game-icon { width: 3rem; height: 3rem; font-size: 1.6rem; }
+.adhd-card-number { color: #6f8575; font-size: 0.75rem; letter-spacing: 0.08em; }
+.adhd-game-category { margin-top: 1.25rem; color: #476b50; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.11em; text-transform: uppercase; }
+.adhd-game-card h3 { margin-top: 0.4rem; color: #1f2d27; font-size: 1.25rem; font-weight: 650; letter-spacing: -0.02em; }
+.adhd-game-summary { margin-top: 0.5rem; color: #52665a; font-size: 0.9rem; line-height: 1.6; }
+.adhd-game-card-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem; margin-top: auto; padding-top: 1rem; color: #65796b; font-size: 0.74rem; }
+.adhd-complete-label { color: #476b50; font-weight: 700; }
+.adhd-text-button { align-self: flex-start; margin-top: 1rem; border: 0; border-bottom: 1px solid #476b50; background: transparent; padding: 0 0 0.35rem; color: #274331; font-size: 0.85rem; font-weight: 650; }
+.adhd-text-button:hover { border-color: #b88a1f; color: #70541c; }
+
+.adhd-playing-card,
+.adhd-report-card { border: 1px solid #d4e0d6; border-top: 3px solid #f2c94c; background: #fffdf9; padding: clamp(1.25rem, 4vw, 2rem); }
+.adhd-round-count { color: #52665a; font-size: 0.82rem; font-weight: 650; white-space: nowrap; }
+.adhd-progress-track { height: 0.35rem; margin-top: 1rem; overflow: hidden; background: #eaf1eb; }
+.adhd-progress-track span { display: block; height: 100%; background: #6f9a76; transition: width 180ms ease; }
+.adhd-prompt-panel { margin-top: 1.5rem; border: 1px solid #dce6dd; background: #f5f8f4; padding: clamp(1rem, 4vw, 2rem); }
+.adhd-prompt-panel > p { color: #1f2d27; font-size: 1.08rem; font-weight: 600; text-align: center; }
+.adhd-target-grid { display: grid; width: min(100%, 23rem); grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin: 1.25rem auto 0; }
+.adhd-target-button { display: grid; aspect-ratio: 1; place-items: center; border: 1px solid #d4e0d6; background: #fffdf9; color: #476b50; font-size: clamp(1.4rem, 5vw, 2.3rem); transition: background-color 120ms ease, border-color 120ms ease, transform 120ms ease; }
+.adhd-target-button:hover:not(:disabled) { transform: scale(1.03); border-color: #6f9a76; background: #eaf1eb; }
+.adhd-target-button:disabled { cursor: default; }
+.adhd-target-button.is-target { border-color: #b88a1f; background: #fff5cc; }
+.adhd-signal-board { display: grid; justify-items: center; gap: 1.25rem; margin-top: 1.25rem; }
+.adhd-signal-light { display: grid; width: 9rem; height: 9rem; place-items: center; border: 0.65rem solid rgba(31, 45, 39, 0.08); border-radius: 50%; background: #e9ece6; color: #52665a; font-size: 1.4rem; font-weight: 750; letter-spacing: 0.08em; }
+.adhd-signal-light.is-go { background: #b9d7bd; color: #244b2e; }
+.adhd-signal-light.is-wait { background: #f5d7c9; color: #7c3529; }
+.adhd-choice-row { display: flex; justify-content: center; gap: 0.75rem; margin-top: 0.35rem; }
+.adhd-choice-row button { min-width: 8rem; min-height: 3rem; border: 1px solid #476b50; background: #476b50; padding: 0.7rem 1rem; color: #fffdf9; font-weight: 650; }
+.adhd-choice-row button + button { border-color: #a8cab1; background: #fffdf9; color: #36513d; }
+.adhd-choice-row button:hover:not(:disabled) { border-color: #1f2d27; background: #1f2d27; color: #fffdf9; }
+.adhd-choice-row button:disabled { cursor: default; opacity: 0.65; }
+.adhd-defender-board { width: min(100%, 32rem); margin: 1.5rem auto 0; }
+.adhd-defender-signals { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.adhd-signal-status { display: flex; align-items: center; gap: 0.5rem; border: 1px solid #d4e0d6; background: #fffdf9; padding: 0.75rem; color: #52665a; font-size: 0.76rem; }
+.adhd-signal-status b { margin-left: auto; color: #1f2d27; }
+.adhd-status-dot { width: 0.65rem; height: 0.65rem; flex: 0 0 0.65rem; border-radius: 50%; background: #c5cfc7; }
+.adhd-status-dot.is-ready { background: #6f9a76; box-shadow: 0 0 0 3px rgba(111, 154, 118, 0.15); }
+.adhd-threat { display: flex; min-height: 8rem; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; color: #476b50; font-size: 3rem; }
+.adhd-threat span { color: #52665a; font-size: 0.85rem; }
+.adhd-feedback { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1.25rem; border-left: 3px solid #8fb899; background: #eaf1eb; padding: 0.85rem 1rem; color: #274331; font-size: 0.86rem; }
+.adhd-feedback.is-try-again { border-left-color: #d6aa2b; background: #fff5cc; color: #59431a; }
+.adhd-feedback button { border: 0; border-bottom: 1px solid currentColor; background: transparent; padding: 0 0 0.2rem; color: inherit; font-weight: 700; white-space: nowrap; }
+
+.adhd-report-card h2 { margin-bottom: 0.6rem; }
+.adhd-report-lead { color: #52665a; font-size: 1rem; line-height: 1.6; }
+.adhd-results-list { margin-top: 1.5rem; border-top: 1px solid #d4e0d6; }
+.adhd-result-row { display: grid; grid-template-columns: 2.5rem minmax(8rem, 1fr) auto minmax(8rem, 0.8fr); align-items: center; gap: 0.8rem; border-bottom: 1px solid #d4e0d6; padding: 0.9rem 0; }
+.adhd-result-icon { width: 2.5rem; height: 2.5rem; font-size: 1.3rem; }
+.adhd-result-name { display: flex; flex-direction: column; gap: 0.15rem; color: #1f2d27; font-size: 0.86rem; }
+.adhd-result-name span,.adhd-result-time { color: #65796b; font-size: 0.74rem; }
+.adhd-result-score { color: #36513d; font-size: 1rem; }
+.adhd-report-note { margin-top: 1.5rem; border-left: 4px solid #d6aa2b; background: #fff5cc; padding: 1rem 1.25rem; }
+.adhd-report-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+
+.adhd-assessment button:focus-visible,
+.adhd-assessment input:focus-visible { outline: 3px solid #b88a1f; outline-offset: 3px; }
+
+@media (max-width: 760px) {
+  .adhd-header { grid-template-columns: 1fr; gap: 1.25rem; }
+  .adhd-game-grid { grid-template-columns: 1fr; }
+  .adhd-game-card { min-height: 17rem; }
+  .adhd-section-heading { align-items: flex-start; flex-direction: column; }
+}
+
+@media (max-width: 540px) {
+  .adhd-step-indicator { gap: 0.4rem; font-size: 0.68rem; }
+  .adhd-step-indicator span { gap: 0.25rem; }
+  .adhd-step-indicator i { min-width: 0.4rem; }
+  .adhd-age-card { grid-template-columns: 1fr; }
+  .adhd-age-row { flex-direction: column; }
+  .adhd-age-row input,.adhd-age-row button { width: 100%; }
+  .adhd-playing-top { align-items: flex-start; flex-direction: column; gap: 0.5rem; }
+  .adhd-defender-signals { grid-template-columns: 1fr; }
+  .adhd-result-row { grid-template-columns: 2.5rem 1fr auto; }
+  .adhd-result-time { grid-column: 2 / -1; }
+  .adhd-feedback { align-items: flex-start; flex-direction: column; }
+}
+
 /* Hide scrollbar in tab strip */
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
