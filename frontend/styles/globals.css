@@ -721,6 +721,155 @@ a:hover {
   .adhd-feedback { align-items: flex-start; flex-direction: column; }
 }
 
+/* A warmer, more playful layer for the ADHD space missions. */
+.adhd-assessment {
+  background-color: #f6f7ef !important;
+  background-image: radial-gradient(circle at 8% 14%, rgba(242, 201, 76, 0.14) 0 0.35rem, transparent 0.4rem), radial-gradient(circle at 94% 25%, rgba(143, 184, 153, 0.18) 0 0.45rem, transparent 0.5rem);
+}
+
+.adhd-family-note,
+.adhd-report-note { border-radius: 1.1rem; }
+.adhd-age-card,
+.adhd-playing-card,
+.adhd-report-card { border-radius: 1.5rem; box-shadow: 0 18px 42px rgba(31, 45, 39, 0.08); }
+.adhd-card-icon { width: 4.25rem; height: 4.25rem; border: 3px solid #fff; border-radius: 50%; background: #fff0b2; box-shadow: 0 4px 12px rgba(31, 45, 39, 0.12); font-size: 2rem; animation: adhd-float 3.8s ease-in-out infinite; }
+.adhd-primary-button,
+.adhd-secondary-button { border-radius: 999px; }
+.adhd-game-card { position: relative; min-height: 21rem; overflow: hidden; border-radius: 1.35rem; box-shadow: 0 10px 26px rgba(31, 45, 39, 0.06); }
+.adhd-game-card:nth-child(1) { background: radial-gradient(circle at 100% 0%, #fff0b2 0 5rem, transparent 5.1rem), #fffdf9; }
+.adhd-game-card:nth-child(2) { background: radial-gradient(circle at 100% 0%, #d9e9dd 0 5rem, transparent 5.1rem), #fffdf9; }
+.adhd-game-card:nth-child(3) { background: radial-gradient(circle at 100% 0%, #e7ead2 0 5rem, transparent 5.1rem), #fffdf9; }
+.adhd-game-icon { width: 4rem; height: 4rem; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 4px 12px rgba(31, 45, 39, 0.1); font-size: 2rem; }
+.adhd-game-card:nth-child(1) .adhd-game-icon { background: #fff0b2; }
+.adhd-game-card:nth-child(2) .adhd-game-icon { background: #d9e9dd; }
+.adhd-game-card:nth-child(3) .adhd-game-icon { background: #e7ead2; }
+.adhd-game-card h3 { font-size: 1.35rem; }
+.adhd-text-button { border: 1px solid #476b50; border-radius: 999px; background: #476b50; padding: 0.65rem 1rem; color: #fffdf9; }
+.adhd-text-button:hover { border-color: #1f2d27; background: #1f2d27; color: #fffdf9; }
+.adhd-game-card-bottom > span:first-child { border-radius: 999px; background: rgba(255, 255, 255, 0.7); padding: 0.3rem 0.65rem; color: #36513d; }
+.adhd-complete-label { border-radius: 999px; background: #fff5cc; padding: 0.3rem 0.65rem; }
+
+.adhd-game-stats { display: flex; align-items: center; gap: 0.55rem; }
+.adhd-round-count,
+.adhd-stars-count { border: 1px solid #d4e0d6; border-radius: 999px; background: #fffdf9; padding: 0.5rem 0.8rem; color: #36513d; }
+.adhd-stars-count { border-color: #f2c94c; background: #fff5cc; color: #59431a; font-size: 0.86rem; font-weight: 750; }
+.adhd-progress-track { height: 0.65rem; border-radius: 999px; background: #e7eadf; }
+.adhd-progress-track span { border-radius: 999px; background: linear-gradient(90deg, #8fb899, #476b50); }
+.adhd-prompt-panel { border: 0; border-radius: 1.25rem; background: #f0f5ec; padding: clamp(1rem, 4vw, 2rem); }
+.adhd-prompt-heading { display: flex; align-items: center; justify-content: center; gap: 0.9rem; max-width: 42rem; margin: 0 auto; text-align: left; }
+.adhd-guide-avatar { display: grid; width: 3.4rem; height: 3.4rem; flex: 0 0 3.4rem; place-items: center; border: 3px solid #fff; border-radius: 50%; background: #fff0b2; box-shadow: 0 3px 8px rgba(31, 45, 39, 0.1); font-size: 1.7rem; }
+.adhd-guide-name { color: #476b50; font-size: 0.75rem; font-weight: 750; letter-spacing: 0.08em; text-transform: uppercase; }
+.adhd-prompt-heading p { margin-top: 0.2rem; color: #1f2d27; font-size: 1.05rem; font-weight: 650; line-height: 1.5; }
+.adhd-target-grid { gap: 0.65rem; margin-top: 1.5rem; }
+.adhd-target-button { border: 3px solid #fff; border-radius: 1.1rem; background: #fffdf9; box-shadow: 0 4px 10px rgba(31, 45, 39, 0.07); font-size: clamp(2rem, 6vw, 3.1rem); }
+.adhd-target-button:hover:not(:disabled) { border-color: #f2c94c; background: #fff8da; }
+.adhd-target-button.is-target { border-color: #d6aa2b; background: #fff0b2; animation: adhd-pop 350ms ease-out; }
+.adhd-target-button { position: relative; overflow: hidden; min-height: 5.1rem; border-radius: 1.2rem; background: radial-gradient(circle at 50% 45%, #fff 0 30%, #edf4ee 31% 100%); box-shadow: 0 5px 0 #dce7dc, 0 9px 18px rgba(31, 45, 39, 0.08); cursor: crosshair; }
+.adhd-target-button:not(.is-target) { color: transparent; }
+.adhd-target-button.is-target { z-index: 1; border-color: #d6aa2b; background: radial-gradient(circle at 50% 46%, #fff1a8 0 34%, #fff8db 35% 100%); box-shadow: 0 5px 0 #d8b949, 0 0 0 5px rgba(242, 201, 76, 0.18); transform: scale(1.05); }
+.adhd-target-button.is-target::after { position: absolute; right: 0.45rem; bottom: 0.35rem; left: 0.45rem; height: 0.45rem; border-radius: 999px; background: #d9e5d9; content: ''; }
+.adhd-target-button:not(.is-target)::before { width: 1.3rem; height: 1.3rem; border: 2px solid #d1dfd4; border-radius: 50%; content: ''; opacity: 0.8; }
+.adhd-target-button.is-target::before { position: absolute; top: 0.55rem; right: 0.55rem; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #f2c94c; content: ''; }
+
+.adhd-launch-scene {
+  position: relative;
+  display: flex;
+  min-height: 15rem;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: hidden;
+  margin: 1.35rem auto 0;
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  border-radius: 1.35rem;
+  background-color: #263d33;
+  background-image: radial-gradient(circle at 14% 22%, #fff5cc 0 2px, transparent 3px), radial-gradient(circle at 82% 38%, #fff5cc 0 2px, transparent 3px), radial-gradient(circle at 60% 16%, #a8cab1 0 2px, transparent 3px), radial-gradient(circle at 33% 44%, #fff5cc 0 1px, transparent 2px);
+}
+.adhd-launch-rocket { position: absolute; bottom: 1.3rem; z-index: 1; font-size: 4.5rem; filter: drop-shadow(0 7px 8px rgba(0, 0, 0, 0.22)); animation: adhd-float 2.5s ease-in-out infinite; }
+.adhd-launch-clouds { position: absolute; right: 0.5rem; bottom: 0.25rem; left: 0.5rem; color: #fffdf9; font-size: 1.5rem; text-align: center; }
+.adhd-signal-light { z-index: 2; width: auto; height: auto; min-width: 8.5rem; min-height: 3.5rem; margin-top: 1rem; border: 3px solid #fff; border-radius: 999px; padding: 0.65rem 1rem; box-shadow: 0 5px 16px rgba(0, 0, 0, 0.18); font-size: 1rem; letter-spacing: 0.02em; }
+.adhd-signal-light.is-go { background: #b9d7bd; color: #244b2e; }
+.adhd-signal-light.is-wait { background: #f4c9b8; color: #71382b; }
+.adhd-choice-row { gap: 1rem; margin-top: 1.15rem; }
+.adhd-choice-row button,
+.adhd-choice-row button + button { min-width: 9.5rem; min-height: 3.4rem; border: 2px solid #476b50; border-radius: 999px; box-shadow: 0 4px 0 #294432; background: #476b50; padding: 0.75rem 1rem; color: #fffdf9; font-size: 0.95rem; font-weight: 750; }
+.adhd-choice-row button + button { border-color: #d6aa2b; box-shadow: 0 4px 0 #b88a1f; background: #fff0b2; color: #59431a; }
+.adhd-choice-row button:hover:not(:disabled) { transform: translateY(-2px); border-color: #36513d; background: #36513d; color: #fffdf9; }
+.adhd-choice-row button + button:hover:not(:disabled) { border-color: #b88a1f; background: #ffeb99; color: #59431a; }
+
+.adhd-defender-signals { gap: 0.75rem; }
+.adhd-energy-status { display: grid; grid-template-columns: auto auto 1fr; align-items: center; column-gap: 0.45rem; }
+.adhd-energy-meter { grid-column: 1 / -1; display: block; height: 0.45rem; overflow: hidden; margin-top: 0.35rem; border-radius: 999px; background: #dfe8df; }
+.adhd-energy-meter > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #92b995, #f2c94c); transition: width 80ms linear; }
+.adhd-guard-scene.is-ready { border-color: #a5d1a8; box-shadow: 0 0 0 4px rgba(127, 177, 135, 0.2); }
+.adhd-threat { border: 0; padding: 0.25rem; background: transparent; font-family: inherit; cursor: crosshair; touch-action: manipulation; }
+.adhd-threat.is-ready { color: #fff0b2; filter: drop-shadow(0 0 13px #a6e6ac); }
+.adhd-threat:disabled { cursor: default; }
+.adhd-guard-hint { margin: 0.75rem 0 0; color: #536b5b; text-align: center; font-size: 0.9rem; }
+.adhd-signal-status { min-height: 3.4rem; border: 2px solid #fff; border-radius: 1rem; background: #fffdf9; box-shadow: 0 3px 10px rgba(31, 45, 39, 0.06); padding: 0.7rem 0.8rem; font-size: 0.82rem; }
+.adhd-guard-scene { position: relative; display: grid; min-height: 12rem; grid-template-columns: 1fr 1fr; align-items: center; overflow: hidden; margin-top: 1rem; border: 3px solid #fff; border-radius: 1.25rem; background-color: #263d33; background-image: radial-gradient(circle at 18% 26%, #fff5cc 0 2px, transparent 3px), radial-gradient(circle at 67% 20%, #a8cab1 0 2px, transparent 3px), radial-gradient(circle at 44% 74%, #fff5cc 0 1px, transparent 2px); }
+.adhd-station { justify-self: center; font-size: 4.7rem; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.25)); animation: adhd-float 3.3s ease-in-out infinite; }
+.adhd-threat { position: absolute; top: 50%; left: 68%; z-index: 2; display: flex; min-height: 0; width: 8.5rem; flex-direction: column; align-items: center; gap: 0.3rem; color: #fff0b2; font-size: 3.6rem; transform: translate(-50%, -50%); animation: adhd-threat-sweep 2.8s ease-in-out infinite alternate; }
+.adhd-threat > span:last-child { color: #fffdf9; font-size: 0.85rem; font-weight: 650; }
+.adhd-threat-icon { position: relative; display: grid; width: 5rem; height: 4.5rem; place-items: center; filter: drop-shadow(0 5px 9px rgba(0, 0, 0, 0.25)); }
+.adhd-threat.is-meteor .adhd-threat-icon { animation: adhd-comet-roll 0.75s ease-in-out infinite alternate; }
+.adhd-threat.is-meteor .adhd-threat-icon::before { position: absolute; top: 54%; right: 58%; z-index: -1; width: 3.8rem; height: 0.55rem; border-radius: 999px; background: linear-gradient(90deg, transparent, #ffb65c 65%, #fff0b2); content: ''; opacity: 0.9; transform: rotate(-22deg); }
+.adhd-threat.is-alien .adhd-threat-icon { animation: adhd-alien-bob 0.85s ease-in-out infinite alternate; }
+.adhd-feedback { border: 2px solid #c5dccb; border-radius: 1rem; padding: 1rem 1.1rem; font-weight: 700; }
+.adhd-feedback.is-try-again { border-color: #f2d879; border-left-color: #d6aa2b; border-radius: 1rem; }
+.adhd-feedback button { border-radius: 999px; }
+.adhd-report-note { border-radius: 1.1rem; }
+.adhd-result-icon { border-radius: 50%; }
+
+@keyframes adhd-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes adhd-pop { 0% { transform: scale(0.94); } 70% { transform: scale(1.06); } 100% { transform: scale(1); } }
+@keyframes adhd-threat-sweep { from { left: 68%; } to { left: 24%; } }
+@keyframes adhd-comet-roll { from { transform: rotate(-18deg) scale(0.96); } to { transform: rotate(18deg) scale(1.04); } }
+@keyframes adhd-alien-bob { from { transform: translateY(-4px) rotate(-8deg); } to { transform: translateY(5px) rotate(8deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .adhd-card-icon,
+  .adhd-launch-rocket,
+  .adhd-station,
+  .adhd-threat,
+  .adhd-threat-icon { animation: none; }
+  .adhd-target-button.is-target { animation: none; }
+}
+
+@media (max-width: 540px) {
+  .adhd-choice-row { gap: 0.55rem; }
+  .adhd-choice-row button,
+  .adhd-choice-row button + button { min-width: 0; flex: 1; padding-inline: 0.5rem; }
+  .adhd-guide-avatar { width: 2.8rem; height: 2.8rem; flex-basis: 2.8rem; }
+}
+
 /* Hide scrollbar in tab strip */
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Larger, clearer touch controls for younger players. */
+.adhd-signal-control { display: grid; min-width: 10rem; min-height: 8rem; grid-template-rows: 1fr auto auto; justify-items: center; align-content: center; gap: 0.2rem; border: 3px solid #fff; border-radius: 1.35rem; box-shadow: 0 6px 0 #31513c, 0 9px 18px rgba(31, 45, 39, 0.12); padding: 0.7rem 1rem; transition: transform 140ms ease, filter 140ms ease; touch-action: manipulation; }
+.adhd-signal-control > span { font-size: 2.5rem; line-height: 1.05; }
+.adhd-signal-control > b { font-size: 1.1rem; letter-spacing: 0.04em; }
+.adhd-signal-control > small { font-size: 0.72rem; font-weight: 600; opacity: 0.9; }
+.adhd-signal-control.is-launch { border-color: #e1f0d9; background: #70a27b; color: white; }
+.adhd-signal-control.is-wait { border-color: #fff5c9; box-shadow: 0 6px 0 #b88a1f, 0 9px 18px rgba(31, 45, 39, 0.1); background: #ffedaa; color: #59431a; }
+.adhd-signal-control:hover:not(:disabled) { transform: translateY(-3px) scale(1.025); filter: brightness(1.04); }
+.adhd-signal-control:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 #31513c; }
+.adhd-kid-signal { display: grid; min-height: 4rem; grid-template-columns: auto 1fr auto; justify-items: start; column-gap: 0.55rem; border: 3px solid #fff; border-radius: 1.15rem; background: #fffdf9; padding: 0.65rem 0.85rem; }
+.adhd-kid-signal > .adhd-status-icon { grid-row: 1 / 3; align-self: center; font-size: 1.4rem; }
+.adhd-kid-signal > span:nth-child(2) { color: #65796b; font-size: 0.65rem; font-weight: 800; letter-spacing: 0.08em; }
+.adhd-kid-signal > b { align-self: center; color: #52665a; font-size: 0.82rem; letter-spacing: 0.02em; }
+.adhd-kid-signal.is-ready { border-color: #acd7ac; background: #edfaeb; }
+.adhd-kid-signal.is-ready > b { color: #245b31; }
+.adhd-kid-signal .adhd-energy-meter { grid-column: 2 / -1; width: 100%; height: 0.62rem; margin-top: 0.3rem; }
+.adhd-guard-scene { min-height: 15rem; }
+.adhd-threat { width: 10rem; min-height: 9rem; border: 3px solid rgba(255,255,255,0.8); border-radius: 1.4rem; background: rgba(255,255,255,0.12); box-shadow: 0 7px 0 rgba(0,0,0,0.18); touch-action: manipulation; animation-duration: 3.8s; }
+.adhd-threat.is-ready { border-color: #fff0a6; background: #4c7959; box-shadow: 0 0 0 5px rgba(242,201,76,0.38), 0 7px 0 #1d382a; color: #fff4bd; filter: drop-shadow(0 0 13px #a6e6ac); transform: translate(-50%, -50%) scale(1.08); }
+.adhd-threat-icon,
+.adhd-threat > .adhd-threat-icon { width: 6rem; height: 5.6rem; font-size: 4.5rem; }
+.adhd-guard-hint { border-radius: 1rem; background: #fffdf9; padding: 0.75rem 1rem; font-size: 0.95rem; }
+.adhd-guard-hint b { color: #36513d; }
+@media (max-width: 540px) {
+  .adhd-signal-control { min-width: 0; min-height: 7.25rem; flex: 1 1 0; }
+  .adhd-threat { width: 8rem; min-height: 8rem; }
+}

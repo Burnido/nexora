@@ -1,45 +1,52 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 
-type GameId = 'star-scan' | 'go-wait' | 'galactic-guard'
+type GameId = 'wack-a-alien' | 'go-wait' | 'galactic-guard'
 type View = 'age' | 'games' | 'playing' | 'report'
 type Trial =
   | { kind: 'target'; target: string; items: string[]; instruction: string }
   | { kind: 'signal'; cue: 'GO' | 'WAIT'; instruction: string }
-  | { kind: 'defender'; threat: 'Meteor' | 'Alien'; signal: boolean; energyFull: boolean; instruction: string }
+  | { kind: 'defender'; threat: 'Meteor' | 'Alien'; chargeMs: number; greenAtMs: number; greenWindowMs: number; instruction: string }
 type TrialResult = { correct: boolean; responseMs: number }
 type GameResult = { correct: number; total: number; averageMs: number | null }
 
 const games: Array<{ id: GameId; name: string; category: string; summary: string; icon: string; skill: string }> = [
-  { id: 'star-scan', name: 'Star Scan', category: 'Notice the target', summary: 'Find the star in a small field of space objects.', icon: '✦', skill: 'Visual attention' },
-  { id: 'go-wait', name: 'Go or Wait?', category: 'Pause before acting', summary: 'Choose when to launch and when to hold.', icon: '↗', skill: 'Response control' },
-  { id: 'galactic-guard', name: 'Galactic Guard', category: 'Watch two signals', summary: 'Defend only when the signal and energy are both ready.', icon: '◉', skill: 'Attention switching' },
+  { id: 'wack-a-alien', name: 'Wack-a-Alien', category: 'Catch sneaky aliens', summary: 'Spot the alien as it pops up in a new space station hatch.', icon: '👽', skill: 'Quick reactions' },
+  { id: 'go-wait', name: 'Wait for the Signal', category: 'Watch the launch light', summary: 'Tap the rocket on green. Tap the stop sign on red.', icon: '🚀', skill: 'Pause and choose' },
+  { id: 'galactic-guard', name: 'Galactic Defender', category: 'Defend the outpost', summary: 'Wait for green and full power, then tap the moving alien or meteor.', icon: '🛡️', skill: 'Timing and focus' },
 ]
 
 const trials: Record<GameId, Trial[]> = {
-  'star-scan': [
-    { kind: 'target', target: '✦', items: ['☾', '✦', '◌', '☄', '☾', '◌', '☄', '☾', '◌'], instruction: 'Tap the star. Leave the other space objects alone.' },
-    { kind: 'target', target: '✦', items: ['◌', '☄', '☾', '☾', '◌', '☄', '✦', '◌', '☾'], instruction: 'Find the star in the grid.' },
-    { kind: 'target', target: '✦', items: ['☄', '◌', '☾', '◌', '☾', '✦', '☄', '◌', '☾'], instruction: 'Take a moment, then tap the star.' },
-    { kind: 'target', target: '✦', items: ['☾', '◌', '☄', '✦', '☾', '◌', '☄', '☾', '◌'], instruction: 'Tap the star, not the moons or comets.' },
-    { kind: 'target', target: '✦', items: ['◌', '☾', '◌', '☄', '☾', '◌', '☾', '☄', '✦'], instruction: 'Look across the whole grid for the star.' },
-    { kind: 'target', target: '✦', items: ['☾', '☄', '◌', '☾', '✦', '◌', '☾', '☄', '◌'], instruction: 'One last scan: tap the star.' },
-  ],
+  'wack-a-alien': Array.from({ length: 30 }, (_, index) => {
+    const alienPosition = (index * 7 + Math.floor(index / 3)) % 9
+    return {
+      kind: 'target' as const,
+      target: '👽',
+      items: Array.from({ length: 9 }, (_, position) => position === alienPosition ? '👽' : ''),
+      instruction: 'Whack the sneaky alien before it vanishes!',
+    }
+  }),
   'go-wait': [
-    { kind: 'signal', cue: 'GO', instruction: 'The signal is green. Choose Launch.' },
-    { kind: 'signal', cue: 'WAIT', instruction: 'The signal is red. Choose Wait.' },
-    { kind: 'signal', cue: 'WAIT', instruction: 'Pause here. The signal is still red.' },
-    { kind: 'signal', cue: 'GO', instruction: 'Green signal. It is your turn to launch.' },
-    { kind: 'signal', cue: 'GO', instruction: 'Green again. Choose Launch.' },
-    { kind: 'signal', cue: 'WAIT', instruction: 'Red signal. Hold and choose Wait.' },
+    { kind: 'signal', cue: 'GO', instruction: 'Green light? Tap the big rocket button to launch!' },
+    { kind: 'signal', cue: 'WAIT', instruction: 'Red light? Tap the stop button to wait.' },
+    { kind: 'signal', cue: 'WAIT', instruction: 'Still red! Tap STOP and keep your rocket safe.' },
+    { kind: 'signal', cue: 'GO', instruction: 'The light is green! Tap LAUNCH!' },
+    { kind: 'signal', cue: 'GO', instruction: 'Green means go! Help your rocket zoom!' },
+    { kind: 'signal', cue: 'WAIT', instruction: 'Red means stop! Tap WAIT, captain.' },
   ],
   'galactic-guard': [
-    { kind: 'defender', threat: 'Meteor', signal: true, energyFull: true, instruction: 'The green signal is on and your shield is full.' },
-    { kind: 'defender', threat: 'Alien', signal: true, energyFull: false, instruction: 'The signal is on, but your shield is recharging.' },
-    { kind: 'defender', threat: 'Meteor', signal: false, energyFull: true, instruction: 'Your shield is full, but the signal is off.' },
-    { kind: 'defender', threat: 'Alien', signal: true, energyFull: true, instruction: 'Both signals are ready. Check the target.' },
-    { kind: 'defender', threat: 'Meteor', signal: false, energyFull: false, instruction: 'The signal is off and your shield is charging.' },
-    { kind: 'defender', threat: 'Alien', signal: true, energyFull: false, instruction: 'Wait for your shield to finish recharging.' },
+    { kind: 'defender', threat: 'Meteor', chargeMs: 1000, greenAtMs: 1300, greenWindowMs: 1900, instruction: 'Wait for green and a full power bar, then tap the meteor!' },
+    { kind: 'defender', threat: 'Alien', chargeMs: 1150, greenAtMs: 1450, greenWindowMs: 1900, instruction: 'When the light is green and power is full, tap the alien!' },
+    { kind: 'defender', threat: 'Meteor', chargeMs: 950, greenAtMs: 1250, greenWindowMs: 2000, instruction: 'Watch the two lights. Tap when both are ready!' },
+    { kind: 'defender', threat: 'Alien', chargeMs: 1250, greenAtMs: 1550, greenWindowMs: 1900, instruction: 'Your laser is charging. Tap the alien when it turns green!' },
+    { kind: 'defender', threat: 'Meteor', chargeMs: 1100, greenAtMs: 1400, greenWindowMs: 2000, instruction: 'Wait for full power and green, then tap the meteor!' },
+    { kind: 'defender', threat: 'Alien', chargeMs: 1300, greenAtMs: 1600, greenWindowMs: 1900, instruction: 'The alien is coming! Tap when the green light is on.' },
+    { kind: 'defender', threat: 'Meteor', chargeMs: 950, greenAtMs: 1250, greenWindowMs: 2000, instruction: 'Green light + full power = tap the meteor!' },
+    { kind: 'defender', threat: 'Alien', chargeMs: 1200, greenAtMs: 1500, greenWindowMs: 1900, instruction: 'Wait for both green and full power. You can do it!' },
+    { kind: 'defender', threat: 'Meteor', chargeMs: 1000, greenAtMs: 1300, greenWindowMs: 2000, instruction: 'Let the power bar fill, then tap the meteor!' },
+    { kind: 'defender', threat: 'Alien', chargeMs: 1250, greenAtMs: 1550, greenWindowMs: 1900, instruction: 'Watch for green. Tap the alien while it is glowing!' },
+    { kind: 'defender', threat: 'Meteor', chargeMs: 950, greenAtMs: 1250, greenWindowMs: 2000, instruction: 'Final meteor! Wait for green and full power.' },
+    { kind: 'defender', threat: 'Alien', chargeMs: 1100, greenAtMs: 1400, greenWindowMs: 2100, instruction: 'One last alien! Tap it when both signals are ready!' },
   ],
 }
 
@@ -64,9 +71,14 @@ export default function ADHDAssessment() {
   const [answerCorrect, setAnswerCorrect] = useState<boolean | null>(null)
   const [gameAnswers, setGameAnswers] = useState<TrialResult[]>([])
   const [results, setResults] = useState<Partial<Record<GameId, GameResult>>>({})
+  const [gameClock, setGameClock] = useState(0)
   const roundStartedAt = useRef(0)
 
   const activeTrial = activeGame ? trials[activeGame][round] : null
+  const defenderElapsedMs = activeTrial?.kind === 'defender' ? Math.max(0, gameClock - roundStartedAt.current) : 0
+  const defenderEnergy = activeTrial?.kind === 'defender' ? Math.min(100, Math.round((defenderElapsedMs / activeTrial.chargeMs) * 100)) : 0
+  const defenderSignalReady = activeTrial?.kind === 'defender' ? defenderElapsedMs >= activeTrial.greenAtMs && defenderElapsedMs <= activeTrial.greenAtMs + activeTrial.greenWindowMs : false
+  const defenderCanFire = defenderSignalReady && defenderEnergy === 100
   const activeGameInfo = games.find((game) => game.id === activeGame) ?? null
   const totalCorrect = Object.values(results).reduce((sum, result) => sum + (result?.correct ?? 0), 0)
   const totalTrials = Object.values(results).reduce((sum, result) => sum + (result?.total ?? 0), 0)
@@ -74,6 +86,30 @@ export default function ADHDAssessment() {
   useEffect(() => {
     if (view === 'playing') roundStartedAt.current = Date.now()
   }, [view, activeGame, round])
+
+  useEffect(() => {
+    if (view !== 'playing' || activeGame !== 'galactic-guard' || answerCorrect !== null) return
+    const interval = window.setInterval(() => setGameClock(Date.now()), 70)
+    return () => window.clearInterval(interval)
+  }, [view, activeGame, answerCorrect, round])
+
+  useEffect(() => {
+    if (view !== 'playing' || answerCorrect !== null || !activeTrial) return
+    let timeout: number
+    if (activeGame === 'wack-a-alien') {
+      timeout = window.setTimeout(() => {
+        setAnswerCorrect(false)
+        setGameAnswers((current) => [...current, { correct: false, responseMs: 950 }])
+      }, 950)
+    } else if (activeTrial.kind === 'defender') {
+      const missAt = activeTrial.greenAtMs + activeTrial.greenWindowMs + 350
+      timeout = window.setTimeout(() => {
+        setAnswerCorrect(false)
+        setGameAnswers((current) => [...current, { correct: false, responseMs: missAt }])
+      }, missAt)
+    } else return
+    return () => window.clearTimeout(timeout)
+  }, [view, activeGame, activeTrial, answerCorrect, round])
 
   const begin = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -102,14 +138,15 @@ export default function ADHDAssessment() {
     } else if (activeTrial.kind === 'signal') {
       correct = activeTrial.cue === choice
     } else {
-      correct = (activeTrial.signal && activeTrial.energyFull) === (choice === 'defend')
+      const elapsed = Date.now() - roundStartedAt.current
+      correct = choice === 'defend' && elapsed >= activeTrial.chargeMs && elapsed >= activeTrial.greenAtMs && elapsed <= activeTrial.greenAtMs + activeTrial.greenWindowMs
     }
     const result = { correct, responseMs: Math.max(0, Date.now() - roundStartedAt.current) }
     setAnswerCorrect(correct)
     setGameAnswers((current) => [...current, result])
   }
 
-  const advance = () => {
+  const advance = useCallback(() => {
     if (!activeGame || answerCorrect === null) return
     const isLastRound = round === trials[activeGame].length - 1
     if (!isLastRound) {
@@ -124,7 +161,14 @@ export default function ADHDAssessment() {
     setActiveGame(null)
     setAnswerCorrect(null)
     setView(games.every((game) => updatedResults[game.id]) ? 'report' : 'games')
-  }
+  }, [activeGame, answerCorrect, gameAnswers, results, round])
+
+  useEffect(() => {
+    if (view !== 'playing' || answerCorrect === null) return
+    const delay = activeGame === 'wack-a-alien' ? 420 : activeGame === 'galactic-guard' ? 650 : 1200
+    const timeout = window.setTimeout(advance, delay)
+    return () => window.clearTimeout(timeout)
+  }, [advance, answerCorrect, view, activeGame])
 
   return (
     <section className="adhd-assessment bg-cream-50 py-12 md:py-20" aria-labelledby="adhd-title">
@@ -134,7 +178,7 @@ export default function ADHDAssessment() {
             <div>
               <p className="adhd-eyebrow">Attention &amp; response · playful practice</p>
               <h1 id="adhd-title">ADHD Assessment</h1>
-              <p className="adhd-intro">Try three short space-themed activities that explore attention, pausing, and responding to cues.</p>
+                <p className="adhd-intro">Join a tiny space crew for three arcade missions: catch sneaky aliens, wait for launch, and defend your station.</p>
             </div>
             <aside className="adhd-family-note">
               <span>For families</span>
@@ -152,11 +196,11 @@ export default function ADHDAssessment() {
 
           {view === 'age' && (
             <form className="adhd-content adhd-age-card" onSubmit={begin}>
-              <div className="adhd-card-icon" aria-hidden="true">✦</div>
+              <div className="adhd-card-icon" aria-hidden="true">🧑‍🚀</div>
               <div>
-                <p className="adhd-kicker">A small first step</p>
-                <h2>Let’s begin with your age</h2>
-                <p className="adhd-supporting">We use this to introduce the activities. Your age stays in this session and isn’t saved.</p>
+                <p className="adhd-kicker">Your space crew is ready</p>
+                <h2>Pick your launch age</h2>
+                <p className="adhd-supporting">This helps us welcome you to the games. Your age stays in this session and isn’t saved.</p>
                 <label className="adhd-label" htmlFor="adhd-age">Age (4–17)</label>
                 <div className="adhd-age-row">
                   <input
@@ -183,9 +227,9 @@ export default function ADHDAssessment() {
             <div className="adhd-content">
               <div className="adhd-section-heading">
                 <div>
-                  <p className="adhd-kicker">Ages {age} · choose your pace</p>
-                  <h2>Pick an activity</h2>
-                  <p className="adhd-supporting">Each game takes about a minute. You can play them in any order.</p>
+                  <p className="adhd-kicker">Cadet {age} · choose your mission</p>
+                  <h2>Where shall we explore?</h2>
+                  <p className="adhd-supporting">Pick any mission and jump into the action. Every round moves along automatically.</p>
                 </div>
                 {Object.keys(results).length > 0 && (
                   <button type="button" className="adhd-secondary-button" onClick={() => setView('report')}>View session notes →</button>
@@ -205,7 +249,7 @@ export default function ADHDAssessment() {
                       <p className="adhd-game-summary">{game.summary}</p>
                       <div className="adhd-game-card-bottom">
                         <span>{game.skill}</span>
-                        {result && <span className="adhd-complete-label">{result.correct}/{result.total} complete</span>}
+                        {result && <span className="adhd-complete-label">⭐ {result.correct}/{result.total}</span>}
                       </div>
                       <button type="button" className="adhd-text-button" onClick={() => startGame(game.id)}>
                         {result ? 'Play again' : 'Start activity'} <span aria-hidden="true">→</span>
@@ -224,17 +268,23 @@ export default function ADHDAssessment() {
                   <p className="adhd-kicker">Activity {games.findIndex((game) => game.id === activeGame) + 1} of 3</p>
                   <h2>{activeGameInfo.name}</h2>
                 </div>
-                <span className="adhd-round-count">Round {round + 1} of {trials[activeGameInfo.id].length}</span>
+                <div className="adhd-game-stats">
+                  <span className="adhd-round-count">Round {round + 1} of {trials[activeGameInfo.id].length}</span>
+                  <span className="adhd-stars-count" aria-label={`${gameAnswers.filter((result) => result.correct).length} stars earned`}>⭐ {gameAnswers.filter((result) => result.correct).length}</span>
+                </div>
               </div>
               <div className="adhd-progress-track" role="progressbar" aria-label="Activity progress" aria-valuemin={0} aria-valuemax={trials[activeGameInfo.id].length} aria-valuenow={round + (answerCorrect === null ? 0 : 1)}>
                 <span style={{ width: `${((round + (answerCorrect === null ? 0 : 1)) / trials[activeGameInfo.id].length) * 100}%` }} />
               </div>
               <div className="adhd-prompt-panel">
-                <p>{activeTrial.instruction}</p>
+                <div className="adhd-prompt-heading">
+                  <span className="adhd-guide-avatar" aria-hidden="true">🧑‍🚀</span>
+                  <div><span className="adhd-guide-name">Luna says</span><p>{activeTrial.instruction}</p></div>
+                </div>
                 {activeTrial.kind === 'target' && (
                   <div className="adhd-target-grid" aria-label="Space object grid">
                     {activeTrial.items.map((item, index) => (
-                      <button type="button" key={`${round}-${index}`} aria-label={`Space object ${index + 1}`} disabled={answerCorrect !== null} className={`adhd-target-button ${answerCorrect !== null && item === activeTrial.target ? 'is-target' : ''}`} onClick={() => answer(index)}>
+                      <button type="button" key={`${round}-${index}`} aria-label={item ? `Whack alien in hatch ${index + 1}` : `Empty hatch ${index + 1}`} disabled={answerCorrect !== null} className={`adhd-target-button ${item === activeTrial.target ? 'is-target' : ''}`} onClick={() => answer(index)}>
                         {item}
                       </button>
                     ))}
@@ -242,30 +292,38 @@ export default function ADHDAssessment() {
                 )}
                 {activeTrial.kind === 'signal' && (
                   <div className="adhd-signal-board">
-                    <div className={`adhd-signal-light ${activeTrial.cue === 'GO' ? 'is-go' : 'is-wait'}`}><span>{activeTrial.cue}</span></div>
+                    <div className="adhd-launch-scene">
+                      <span className="adhd-launch-rocket" aria-hidden="true">🚀</span>
+                      <div className={`adhd-signal-light ${activeTrial.cue === 'GO' ? 'is-go' : 'is-wait'}`}><span>{activeTrial.cue === 'GO' ? '🟢 GO!' : '🔴 WAIT'}</span></div>
+                      <span className="adhd-launch-clouds" aria-hidden="true">☁️　☁️</span>
+                    </div>
                     <div className="adhd-choice-row">
-                      <button type="button" disabled={answerCorrect !== null} onClick={() => answer('GO')}>Launch</button>
-                      <button type="button" disabled={answerCorrect !== null} onClick={() => answer('WAIT')}>Wait</button>
+                      <button type="button" className="adhd-signal-control is-launch" disabled={answerCorrect !== null} onClick={() => answer('GO')}><span aria-hidden="true">🚀</span><b>LAUNCH!</b><small>Tap for green</small></button>
+                      <button type="button" className="adhd-signal-control is-wait" disabled={answerCorrect !== null} onClick={() => answer('WAIT')}><span aria-hidden="true">🛑</span><b>WAIT!</b><small>Tap for red</small></button>
                     </div>
                   </div>
                 )}
                 {activeTrial.kind === 'defender' && (
                   <div className="adhd-defender-board">
                     <div className="adhd-defender-signals">
-                      <div className="adhd-signal-status"><span className={`adhd-status-dot ${activeTrial.signal ? 'is-ready' : ''}`} />Green signal <b>{activeTrial.signal ? 'Ready' : 'Off'}</b></div>
-                      <div className="adhd-signal-status"><span className={`adhd-status-dot ${activeTrial.energyFull ? 'is-ready' : ''}`} />Shield energy <b>{activeTrial.energyFull ? 'Full' : 'Charging'}</b></div>
+                      <div className={`adhd-signal-status adhd-kid-signal ${defenderSignalReady ? 'is-ready' : ''}`}><span className="adhd-status-icon" aria-hidden="true">🚦</span><span>LIGHT</span><b>{defenderSignalReady ? 'GREEN!' : 'WAIT'}</b></div>
+                      <div className={`adhd-signal-status adhd-energy-status adhd-kid-signal ${defenderEnergy === 100 ? 'is-ready' : ''}`}><span className="adhd-status-icon" aria-hidden="true">⚡</span><span>POWER</span><b>{defenderEnergy === 100 ? 'FULL!' : 'FILLING'}</b><span className="adhd-energy-meter" role="progressbar" aria-label="Power bar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={defenderEnergy}><span style={{ width: `${defenderEnergy}%` }} /></span></div>
                     </div>
-                    <div className="adhd-threat">{activeTrial.threat === 'Meteor' ? '☄' : '✦'}<span>{activeTrial.threat} approaching</span></div>
-                    <div className="adhd-choice-row">
-                      <button type="button" disabled={answerCorrect !== null} onClick={() => answer('defend')}>Defend</button>
-                      <button type="button" disabled={answerCorrect !== null} onClick={() => answer('hold')}>Hold</button>
+                    <div className={`adhd-guard-scene ${defenderCanFire ? 'is-ready' : ''}`}>
+                      <span className="adhd-station" aria-hidden="true">🛸</span>
+                      <button type="button" disabled={answerCorrect !== null} aria-label={`Tap moving ${activeTrial.threat.toLowerCase()} when the signal is green and energy is full`} onClick={() => answer('defend')} className={`adhd-threat ${activeTrial.threat === 'Meteor' ? 'is-meteor' : 'is-alien'} ${defenderCanFire ? 'is-ready' : ''}`}>
+                        <span className="adhd-threat-icon" aria-hidden="true">{activeTrial.threat === 'Meteor' ? '☄️' : '👾'}</span>
+                        <span>{defenderCanFire ? 'TAP TO BLAST!' : `${activeTrial.threat} incoming!`}</span>
+                      </button>
                     </div>
+                    <p className="adhd-guard-hint"><span aria-hidden="true">👀</span> Wait for <b>GREEN</b> + <b>FULL POWER</b>, then tap the big {activeTrial.threat.toLowerCase()}!</p>
                   </div>
                 )}
                 {answerCorrect !== null && (
                   <div className={`adhd-feedback ${answerCorrect ? 'is-correct' : 'is-try-again'}`} role="status">
-                    <span>{answerCorrect ? 'Good noticing.' : 'That one was tricky.'}</span>
-                    <button type="button" onClick={advance}>{round + 1 === trials[activeGameInfo.id].length ? 'Finish activity' : 'Next round'} <span aria-hidden="true">→</span></button>
+                    <span>{answerCorrect
+                      ? round + 1 === trials[activeGameInfo.id].length ? '✨ Mission complete! You did it!' : activeGame === 'galactic-guard' ? '💥 Direct hit! Keep that combo going!' : activeGame === 'wack-a-alien' ? '👽 Got one! Next alien!' : '✨ Brilliant! You spotted it!'
+                      : round + 1 === trials[activeGameInfo.id].length ? '🌱 Nice trying, cadet! Mission complete!' : '🌱 Nice try! Here comes the next one!'}</span>
                   </div>
                 )}
               </div>
@@ -274,9 +332,9 @@ export default function ADHDAssessment() {
 
           {view === 'report' && (
             <div className="adhd-content adhd-report-card">
-              <p className="adhd-kicker">Session complete · age {age}</p>
-              <h2>Your activity notes</h2>
-              <p className="adhd-report-lead">You got {totalCorrect} of {totalTrials} prompts right across the activities you played.</p>
+              <p className="adhd-kicker">Mission complete · Cadet {age}</p>
+              <h2>Look at your space badges!</h2>
+              <p className="adhd-report-lead">Your crew earned {totalCorrect} of {totalTrials} stars across the missions you played.</p>
               <div className="adhd-results-list">
                 {games.map((game) => {
                   const result = results[game.id]
