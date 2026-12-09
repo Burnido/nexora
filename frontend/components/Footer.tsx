@@ -30,6 +30,11 @@ export default function Footer() {
                   Pricing
                 </Link>
               </li>
+              <li>
+                <Link href="/#therapists" className="text-sage-200 text-sm hover:text-marigold-200 transition-colors">
+                  Therapists
+                </Link>
+              </li>
             </ul>
           </div>
 

@@ -10,6 +10,7 @@ import mlRoutes from './routes/ml.routes'
 import readingProgressRoutes from './routes/reading-progress.routes'
 import dyscalculiaRoutes from './routes/dyscalculia.routes'
 import adhdRoutes from './routes/adhd.routes'
+import therapistsRoutes from './routes/therapists.routes'
 
 dotenv.config()
 
@@ -52,6 +53,7 @@ app.use('/api', mlRoutes)
 app.use('/api/reading-progress', readingProgressRoutes)
 app.use('/api/dyscalculia', dyscalculiaRoutes)
 app.use('/api/adhd', adhdRoutes)
+app.use('/api/therapists', therapistsRoutes)
 
 // Error handling middleware
 app.use((err: any, req: Request, res: Response, next: NextFunction) => {

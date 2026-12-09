@@ -31,6 +31,12 @@ export default function Header() {
           >
             Resources
           </Link>
+          <Link
+            href="/#therapists"
+            className="text-sage-950 hover:opacity-60 transition-opacity text-sm font-medium"
+          >
+            Therapists
+          </Link>
         </div>
 
         {/* Mobile Menu Button */}
@@ -63,6 +69,9 @@ export default function Header() {
             </Link>
             <Link href="/resources" className="text-sage-950 text-sm font-medium">
               Resources
+            </Link>
+            <Link href="/#therapists" className="text-sage-950 text-sm font-medium" onClick={() => setIsMenuOpen(false)}>
+              Therapists
             </Link>
           </div>
         </div>

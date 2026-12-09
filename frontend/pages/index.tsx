@@ -2,6 +2,7 @@ import React from 'react'
 import Head from 'next/head'
 import Link from 'next/link'
 import Hero from '../components/Hero'
+import TherapistDirectory from '../components/TherapistDirectory'
 
 export default function Home() {
   const games = [
@@ -70,6 +71,8 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        <TherapistDirectory />
 
       </main>
     </div>
