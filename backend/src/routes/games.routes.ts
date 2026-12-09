@@ -26,15 +26,15 @@ const parseOptionalNumber = (value: unknown) => {
 router.post('/assessment/student', async (req: Request, res: Response) => {
   const name = getRequiredText(req.body.name)
   const age = parseOptionalNumber(req.body.age)
-  const guardianName = getRequiredText(req.body.guardian_name)
-  const guardianEmail = getRequiredText(req.body.guardian_email)
-  const guardianPhone = getRequiredText(req.body.guardian_phone)
+  const guardianName = getRequiredText(req.body.guardian_name)?.slice(0, 120) ?? null
+  const guardianEmail = getRequiredText(req.body.guardian_email)?.slice(0, 254) ?? null
+  const guardianPhone = getRequiredText(req.body.guardian_phone)?.slice(0, 40) ?? null
 
-  if (!name || age === null || !Number.isInteger(age) || age < 1 || age > 120 ||
+  if (!name || age === null || !Number.isInteger(age) || age < 7 || age > 11 ||
       !guardianName || !guardianEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guardianEmail) ||
       !guardianPhone || guardianPhone.replace(/\D/g, '').length < 7 || req.body.guardian_consent !== true) {
     return res.status(400).json({
-      error: 'Valid child and parent or guardian details and consent are required',
+      error: 'Enter a student age from 7 to 11 and valid parent or guardian contact details with consent',
     })
   }
 

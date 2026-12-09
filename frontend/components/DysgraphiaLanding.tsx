@@ -17,6 +17,7 @@ export default function DysgraphiaLanding() {
   const [loading, setLoading] = useState(false)
   const [studentId, setStudentId] = useState<string | null>(null)
   const [detailsError, setDetailsError] = useState<string | null>(null)
+  const [savingStudent, setSavingStudent] = useState(false)
   const prompts = [
     'Write your name and draw a star next to it.',
     'Write the numbers 1 to 5 and circle your favorite number.',
@@ -52,8 +53,8 @@ export default function DysgraphiaLanding() {
     const trimmedName = name.trim()
     const parsedAge = Number(age)
 
-    if (!trimmedName || !Number.isInteger(parsedAge) || parsedAge < 1 || parsedAge > 120) {
-      setDetailsError('Please enter a name and a valid age between 1 and 120.')
+    if (!trimmedName || !Number.isInteger(parsedAge) || parsedAge < 7 || parsedAge > 11) {
+      setDetailsError('Please enter the student’s name and an age from 7 to 11.')
       return false
     }
     if (!guardianConsent || !guardianName.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guardianEmail.trim()) || guardianPhone.replace(/\D/g, '').length < 7) {
@@ -62,6 +63,7 @@ export default function DysgraphiaLanding() {
     }
 
     setDetailsError(null)
+    setSavingStudent(true)
 
     try {
       const response = await fetch(`${getApiUrl()}/games/assessment/student`, {
@@ -76,18 +78,19 @@ export default function DysgraphiaLanding() {
           guardian_consent: guardianConsent,
         }),
       })
-      const data = await response.json()
+      const data = await response.json().catch(() => ({}))
 
       if (!response.ok || !data.student?.student_id) {
-        throw new Error(data.error || 'Could not save your details')
+        throw new Error(data.error || `Could not save your details (${response.status})`)
       }
 
       setStudentId(data.student.student_id)
       return true
     } catch (error) {
-      console.error('Failed to save assessment student details:', error)
-      setDetailsError('We could not save your details. Please try again.')
+      setDetailsError(error instanceof Error ? error.message : 'We could not save your details. Please try again.')
       return false
+    } finally {
+      setSavingStudent(false)
     }
   }
 
@@ -96,6 +99,7 @@ export default function DysgraphiaLanding() {
       setStep(1)
       return
     }
+    if (savingStudent) return
 
     if (await saveStudentDetails()) {
       setStep(1)
@@ -196,7 +200,7 @@ export default function DysgraphiaLanding() {
 
                 <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <input aria-label="Name" className="dysgraphia-input p-3 rounded bg-navy-800" placeholder="Enter your name" value={name} onChange={e => setName(e.target.value)} />
-                  <input aria-label="Age" inputMode="numeric" className="dysgraphia-input p-3 rounded bg-navy-800" placeholder="Age (7-11)" value={age} onChange={e => setAge(e.target.value)} />
+                  <input aria-label="Age" type="number" inputMode="numeric" min={7} max={11} className="dysgraphia-input p-3 rounded bg-navy-800" placeholder="Age (7–11)" value={age} onChange={e => setAge(e.target.value)} />
                 </div>
 
                 <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -209,10 +213,10 @@ export default function DysgraphiaLanding() {
                   <span>I am the parent or guardian and consent to saving these details and the handwriting activity record so Nexora can contact me about it.</span>
                 </label>
 
-                <button className="dysgraphia-primary-action mt-6 w-full py-3 bg-gradient-to-r from-purple-500 to-indigo-500 rounded disabled:cursor-not-allowed disabled:opacity-60" onClick={startAdventure}>
-                {studentId ? 'Continue Adventure' : 'Start Adventure!'}
+                <button type="button" className="dysgraphia-primary-action mt-6 w-full py-3 bg-gradient-to-r from-purple-500 to-indigo-500 rounded disabled:cursor-not-allowed disabled:opacity-60" onClick={startAdventure} disabled={savingStudent}>
+                {savingStudent ? 'Saving details…' : studentId ? 'Continue Adventure' : 'Start Adventure!'}
                 </button>
-                {detailsError && <p className="mt-3 text-sm text-red-300">{detailsError}</p>}
+                {detailsError && <p className="dysgraphia-error mt-3 text-sm" role="alert">{detailsError}</p>}
               </div>
             </div>
           )}

@@ -395,6 +395,8 @@ a:hover {
 .dysgraphia-page .text-navy-200,
 .dysgraphia-page .text-navy-300,
 .dysgraphia-page .text-navy-400 { color: #52665a !important; }
+.dysgraphia-page .dysgraphia-activity-card p.text-navy-100 { color: #1f2d27 !important; }
+.dysgraphia-page .dysgraphia-error { color: #a13b32 !important; }
 
 .dysgraphia-page .dysgraphia-tags { flex-wrap: wrap; gap: 0.5rem; }
 .dysgraphia-page .dysgraphia-tags span {
