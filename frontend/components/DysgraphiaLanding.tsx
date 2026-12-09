@@ -24,23 +24,11 @@ export default function DysgraphiaLanding() {
     `Write a short sentence: 'I am in space!'`,
   ]
 
-  // Allow explicitly pointing at the ML service root with NEXT_PUBLIC_ML_URL
-  // (useful when the ML API is deployed separately from the backend)
-  const configuredApi = (process.env.NEXT_PUBLIC_ML_URL as string) || getApiUrl()
-
-  function buildPredictCandidates(apiBase: string) {
-    const b = apiBase.replace(/\/$/, '')
-    const candidates: string[] = []
-    // Prefer the service root + /predict (handles when API_BASE is like http://host:5000 or http://host:5000/api)
-    candidates.push(b.replace(/\/api$/i, '') + '/predict')
-    // Also try with the api base directly (in case predict is mounted under that base)
-    const direct = `${b}/predict`
-    if (direct !== candidates[0]) candidates.push(direct)
-    return candidates
-  }
-
-  const predictCandidates = buildPredictCandidates(configuredApi)
-  const [activePredictUrl, setActivePredictUrl] = useState<string | null>(null)
+  // Route browser requests through the app backend. It forwards the upload to
+  // the private FastAPI service using the server-side ML_SERVICE_URL.
+  const apiBase = getApiUrl().replace(/\/$/, '')
+  const predictUrl = `${apiBase}/predict`
+  const modelStatusUrl = `${apiBase}/model-status`
   const [preflightMessage, setPreflightMessage] = useState<string | null>(null)
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -109,31 +97,17 @@ export default function DysgraphiaLanding() {
   async function uploadAndPredict() {
     if (files.length === 0) return
     setLoading(true)
-    // ensure we have an active predict URL by checking /model_status on candidate roots
-    if (!activePredictUrl) {
-      setPreflightMessage('Checking ML endpoints...')
-      const rootCandidates = predictCandidates.map((c) => c.replace(/\/predict$/i, ''))
-      let found: string | null = null
-      for (const root of rootCandidates) {
-        try {
-          const msRes = await fetch(root.replace(/\/$/, '') + '/model_status')
-          if (msRes.ok) {
-            const msJson = await msRes.json()
-            if (msJson && msJson.model_loaded) {
-              found = root.replace(/\/$/, '') + '/predict'
-              break
-            }
-          }
-        } catch (e) {
-          // ignore and continue
-        }
-      }
-      if (found) {
-        setActivePredictUrl(found)
-        setPreflightMessage(`Using ML endpoint: ${found}`)
+    setPreflightMessage('Checking handwriting analysis service...')
+    try {
+      const statusResponse = await fetch(modelStatusUrl)
+      const status = await statusResponse.json().catch(() => ({}))
+      if (statusResponse.ok && status.model_loaded) {
+        setPreflightMessage('Handwriting analysis is ready.')
       } else {
-        setPreflightMessage('No ML endpoint responded as ready. Will try candidates.')
+        setPreflightMessage(status.error || 'Handwriting analysis is not ready yet. The upload will still be attempted.')
       }
+    } catch {
+      setPreflightMessage('Could not check service readiness. Trying the upload through Nexora.')
     }
 
     const allResults: any[] = []
@@ -142,27 +116,17 @@ export default function DysgraphiaLanding() {
       fd.append('file', f)
       let success = false
       let lastErr: any = null
-      const candidatesToTry = activePredictUrl ? [activePredictUrl, ...predictCandidates] : predictCandidates
-      for (const url of candidatesToTry) {
-        try {
-          const res = await fetch(url, { method: 'POST', body: fd })
-          let json: any = null
-          try {
-            json = await res.json()
-          } catch (e) {
-            json = { error: `Invalid JSON response (status ${res.status})` }
-          }
-
-          if (res.ok) {
-            allResults.push({ file: f.name, ok: true, json, url })
-            success = true
-            break
-          } else {
-            lastErr = { status: res.status, json, url }
-          }
-        } catch (err) {
-          lastErr = { error: String(err) }
+      try {
+        const res = await fetch(predictUrl, { method: 'POST', body: fd })
+        const json = await res.json().catch(() => ({ error: `Invalid JSON response (status ${res.status})` }))
+        if (res.ok) {
+          allResults.push({ file: f.name, ok: true, json, url: predictUrl })
+          success = true
+        } else {
+          lastErr = { status: res.status, json, url: predictUrl }
         }
+      } catch (err) {
+        lastErr = { error: String(err), url: predictUrl }
       }
 
       if (!success) {

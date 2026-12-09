@@ -20,6 +20,28 @@ const getMlServiceUrl = () => {
   return url.replace(/\/+$/, '')
 }
 
+router.get('/model-status', async (_req: Request, res: Response) => {
+  try {
+    const response = await axios.get(`${getMlServiceUrl()}/model_status`, { timeout: 10000 })
+    return res.status(response.status).json(response.data)
+  } catch (error: any) {
+    console.error('ML readiness check failed:', error?.message || error)
+    if (error?.response) {
+      return res.status(error.response.status).json({
+        model_loaded: false,
+        error: error.response.data?.detail || error.response.data?.error || 'ML service readiness check failed',
+      })
+    }
+    const missingUrl = error instanceof Error && error.message.includes('ML_SERVICE_URL not found')
+    return res.status(503).json({
+      model_loaded: false,
+      error: missingUrl
+        ? 'Handwriting analysis is not configured on the backend.'
+        : 'The handwriting analysis service could not be reached.',
+    })
+  }
+})
+
 router.post('/predict', uploadImage, async (req: Request, res: Response) => {
   try {
     const files = req.files as { [fieldname: string]: Express.Multer.File[] } | undefined
@@ -44,13 +66,18 @@ router.post('/predict', uploadImage, async (req: Request, res: Response) => {
 
     return res.status(response.status).json(response.data)
   } catch (error: any) {
-    console.error('Prediction proxy error:', error)
+    console.error('Prediction proxy error:', error?.message || error)
 
     if (error?.response) {
       return res.status(error.response.status).json(error.response.data)
     }
 
-    return res.status(500).json({ error: 'Prediction failed' })
+    const missingUrl = error instanceof Error && error.message.includes('ML_SERVICE_URL not found')
+    return res.status(503).json({
+      error: missingUrl
+        ? 'Handwriting analysis is not configured on the backend.'
+        : 'The handwriting analysis service could not be reached. Please try again later.',
+    })
   }
 })
 
