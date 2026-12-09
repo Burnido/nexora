@@ -14,12 +14,6 @@ const solutions = [
     tag: 'Team',
     href: '/solutions/teams',
   },
-  {
-    title: 'AI Studio',
-    description: 'Advanced AI tools for content creation, planning, and personalized ADHD support strategies.',
-    tag: 'AI',
-    href: '/ai',
-  },
 ]
 
 export default function Solutions() {

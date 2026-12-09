@@ -35,10 +35,10 @@ export default function IndividualSolution() {
         </div>
 
         <Link
-          href="/signup"
+          href="/#games"
           className="inline-block px-8 py-4 bg-sky-500 hover:bg-sky-400 text-white font-bold rounded-xl transition-all shadow-lg shadow-sky-500/20"
         >
-          Start Your Free Individual Plan →
+          Explore activities →
         </Link>
       </main>
       <Footer />

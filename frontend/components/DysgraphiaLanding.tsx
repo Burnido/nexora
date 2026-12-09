@@ -2,11 +2,16 @@ import React, { useState } from 'react'
 import Header from './Header'
 import Footer from './Footer'
 import { getApiUrl } from '../lib/api-url'
+import PossibilityNote from './PossibilityNote'
 
 export default function DysgraphiaLanding() {
   const [step, setStep] = useState(0)
   const [name, setName] = useState('')
   const [age, setAge] = useState('')
+  const [guardianName, setGuardianName] = useState('')
+  const [guardianEmail, setGuardianEmail] = useState('')
+  const [guardianPhone, setGuardianPhone] = useState('')
+  const [guardianConsent, setGuardianConsent] = useState(false)
   const [files, setFiles] = useState<File[]>([])
   const [results, setResults] = useState<any[]>([])
   const [loading, setLoading] = useState(false)
@@ -51,6 +56,10 @@ export default function DysgraphiaLanding() {
       setDetailsError('Please enter a name and a valid age between 1 and 120.')
       return false
     }
+    if (!guardianConsent || !guardianName.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guardianEmail.trim()) || guardianPhone.replace(/\D/g, '').length < 7) {
+      setDetailsError('A parent or guardian must provide contact details and consent before continuing.')
+      return false
+    }
 
     setDetailsError(null)
 
@@ -58,7 +67,14 @@ export default function DysgraphiaLanding() {
       const response = await fetch(`${getApiUrl()}/games/assessment/student`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: trimmedName, age: parsedAge }),
+        body: JSON.stringify({
+          name: trimmedName,
+          age: parsedAge,
+          guardian_name: guardianName.trim(),
+          guardian_email: guardianEmail.trim(),
+          guardian_phone: guardianPhone.trim(),
+          guardian_consent: guardianConsent,
+        }),
       })
       const data = await response.json()
 
@@ -182,6 +198,16 @@ export default function DysgraphiaLanding() {
                   <input aria-label="Name" className="dysgraphia-input p-3 rounded bg-navy-800" placeholder="Enter your name" value={name} onChange={e => setName(e.target.value)} />
                   <input aria-label="Age" inputMode="numeric" className="dysgraphia-input p-3 rounded bg-navy-800" placeholder="Age (7-11)" value={age} onChange={e => setAge(e.target.value)} />
                 </div>
+
+                <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <input aria-label="Parent or guardian name" required maxLength={120} className="dysgraphia-input p-3 rounded bg-navy-800" placeholder="Parent or guardian name" value={guardianName} onChange={e => setGuardianName(e.target.value)} />
+                  <input aria-label="Parent or guardian email" required type="email" maxLength={254} className="dysgraphia-input p-3 rounded bg-navy-800" placeholder="Parent or guardian email" value={guardianEmail} onChange={e => setGuardianEmail(e.target.value)} />
+                  <input aria-label="Parent or guardian phone" required type="tel" maxLength={40} className="dysgraphia-input p-3 rounded bg-navy-800 sm:col-span-2" placeholder="Parent or guardian phone" value={guardianPhone} onChange={e => setGuardianPhone(e.target.value)} />
+                </div>
+                <label className="mt-4 flex items-start gap-3 text-sm leading-relaxed text-navy-200">
+                  <input type="checkbox" checked={guardianConsent} onChange={e => setGuardianConsent(e.target.checked)} className="mt-1" />
+                  <span>I am the parent or guardian and consent to saving these details and the handwriting activity record so Nexora can contact me about it.</span>
+                </label>
 
                 <button className="dysgraphia-primary-action mt-6 w-full py-3 bg-gradient-to-r from-purple-500 to-indigo-500 rounded disabled:cursor-not-allowed disabled:opacity-60" onClick={startAdventure}>
                 {studentId ? 'Continue Adventure' : 'Start Adventure!'}
@@ -317,6 +343,7 @@ export default function DysgraphiaLanding() {
                           </li>
                         ))}
                       </ul>
+                      {results.some((result) => result.ok) && <PossibilityNote condition="dysgraphia" className="mt-4" />}
                     </div>
                   )}
                 </div>

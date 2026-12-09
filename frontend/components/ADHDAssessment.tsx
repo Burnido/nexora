@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
+import { getApiUrl } from '../lib/api-url'
+import PossibilityNote from './PossibilityNote'
 
 type GameId = 'wack-a-alien' | 'go-wait' | 'galactic-guard'
 type View = 'age' | 'games' | 'playing' | 'report'
@@ -66,6 +68,16 @@ export default function ADHDAssessment() {
   const [view, setView] = useState<View>('age')
   const [age, setAge] = useState('')
   const [ageError, setAgeError] = useState('')
+  const [guardianName, setGuardianName] = useState('')
+  const [guardianEmail, setGuardianEmail] = useState('')
+  const [guardianPhone, setGuardianPhone] = useState('')
+  const [guardianConsent, setGuardianConsent] = useState(false)
+  const [savingReport, setSavingReport] = useState(false)
+  const [reportMessage, setReportMessage] = useState('')
+  const [aiInsightConsent, setAiInsightConsent] = useState(false)
+  const [aiInsightLoading, setAiInsightLoading] = useState(false)
+  const [aiInsightError, setAiInsightError] = useState('')
+  const [aiInsight, setAiInsight] = useState<{ observations: string[]; practice_ideas: string[] } | null>(null)
   const [activeGame, setActiveGame] = useState<GameId | null>(null)
   const [round, setRound] = useState(0)
   const [answerCorrect, setAnswerCorrect] = useState<boolean | null>(null)
@@ -118,8 +130,64 @@ export default function ADHDAssessment() {
       setAgeError('Enter an age from 4 to 17 to continue.')
       return
     }
+    if (!guardianName.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guardianEmail.trim()) || guardianPhone.replace(/\D/g, '').length < 7 || !guardianConsent) {
+      setAgeError('A parent or guardian must enter contact details and consent before the session begins.')
+      return
+    }
     setAgeError('')
     setView('games')
+  }
+
+  const saveSessionReport = async () => {
+    if (!guardianConsent || !Object.keys(results).length || savingReport) return
+    setSavingReport(true)
+    setReportMessage('')
+    try {
+      const response = await fetch(`${getApiUrl()}/adhd/reports`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          age_years: Number(age),
+          activity_results: results,
+          guardian_name: guardianName.trim(),
+          guardian_email: guardianEmail.trim(),
+          guardian_phone: guardianPhone.trim(),
+          guardian_consent: guardianConsent,
+        }),
+      })
+      const payload = await response.json()
+      if (!response.ok) throw new Error(payload.error || 'Could not save this activity report')
+      setReportMessage('Your activity report and parent or guardian contact details were saved.')
+      setGuardianName('')
+      setGuardianEmail('')
+      setGuardianPhone('')
+      setGuardianConsent(false)
+    } catch (error) {
+      setReportMessage(error instanceof Error ? error.message : 'Could not save this activity report.')
+    } finally {
+      setSavingReport(false)
+    }
+  }
+
+  const summarizeSessionWithGemini = async () => {
+    if (!aiInsightConsent || !Object.keys(results).length || aiInsightLoading) return
+    setAiInsightLoading(true)
+    setAiInsightError('')
+    setAiInsight(null)
+    try {
+      const response = await fetch(`${getApiUrl()}/adhd/insights`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ activity_results: results, guardian_ai_consent: aiInsightConsent }),
+      })
+      const payload = await response.json()
+      if (!response.ok) throw new Error(payload.error || 'Could not summarize this session')
+      setAiInsight(payload)
+    } catch (error) {
+      setAiInsightError(error instanceof Error ? error.message : 'Could not summarize this session')
+    } finally {
+      setAiInsightLoading(false)
+    }
   }
 
   const startGame = (id: GameId) => {
@@ -200,7 +268,7 @@ export default function ADHDAssessment() {
               <div>
                 <p className="adhd-kicker">Your space crew is ready</p>
                 <h2>Pick your launch age</h2>
-                <p className="adhd-supporting">This helps us welcome you to the games. Your age stays in this session and isn’t saved.</p>
+                <p className="adhd-supporting">Your age and game results are saved only when a parent or guardian submits the report.</p>
                 <label className="adhd-label" htmlFor="adhd-age">Age (4–17)</label>
                 <div className="adhd-age-row">
                   <input
@@ -217,6 +285,15 @@ export default function ADHDAssessment() {
                     aria-invalid={Boolean(ageError)}
                   />
                   <button type="submit" className="adhd-primary-button">Start assessment <span aria-hidden="true">→</span></button>
+                </div>
+                <div className="adhd-parent-contact">
+                  <label className="adhd-label" htmlFor="adhd-guardian-name">Parent or guardian name</label>
+                  <input id="adhd-guardian-name" required maxLength={120} value={guardianName} onChange={(event) => setGuardianName(event.target.value)} />
+                  <label className="adhd-label" htmlFor="adhd-guardian-email">Parent or guardian email</label>
+                  <input id="adhd-guardian-email" required type="email" maxLength={254} value={guardianEmail} onChange={(event) => setGuardianEmail(event.target.value)} />
+                  <label className="adhd-label" htmlFor="adhd-guardian-phone">Parent or guardian phone</label>
+                  <input id="adhd-guardian-phone" required type="tel" maxLength={40} value={guardianPhone} onChange={(event) => setGuardianPhone(event.target.value)} />
+                  <label className="adhd-consent-label"><input type="checkbox" checked={guardianConsent} onChange={(event) => setGuardianConsent(event.target.checked)} /><span>I am the parent or guardian and consent to saving these details and the child’s activity report so Nexora can contact me about it. Existing records will remain unchanged.</span></label>
                 </div>
                 {ageError && <p id="adhd-age-error" className="adhd-error" role="alert">{ageError}</p>}
               </div>
@@ -349,14 +426,25 @@ export default function ADHDAssessment() {
                   )
                 })}
               </div>
+              <div className="adhd-report-note mt-5">
+                <strong>Optional Gemini activity summary</strong>
+                <p>Gemini receives only game scores and response times, not the child’s name, age, or parent contact details. It describes this session and does not assess ADHD.</p>
+                <label className="adhd-consent-label mt-3"><input type="checkbox" checked={aiInsightConsent} onChange={(event) => setAiInsightConsent(event.target.checked)} /><span>I am the parent or guardian and consent to sending these game metrics to Gemini for a practice summary.</span></label>
+                <button type="button" className="adhd-secondary-button mt-3" disabled={!aiInsightConsent || aiInsightLoading} onClick={summarizeSessionWithGemini}>{aiInsightLoading ? 'Preparing summary…' : 'Summarize game activity'}</button>
+                {aiInsightError && <p className="mt-3 text-sm" role="alert">{aiInsightError}</p>}
+                {aiInsight && <div className="mt-4 border-t border-sage-300 pt-3 text-sm leading-relaxed"><p className="font-semibold">What happened in this session</p><ul className="mt-2 list-disc space-y-1 pl-5">{aiInsight.observations.map((item, index) => <li key={`adhd-observation-${index}`}>{item}</li>)}</ul><p className="mt-3 font-semibold">Practice ideas</p><ul className="mt-2 list-disc space-y-1 pl-5">{aiInsight.practice_ideas.map((item, index) => <li key={`adhd-practice-${index}`}>{item}</li>)}</ul></div>}
+              </div>
+              <PossibilityNote condition="ADHD" className="mt-5" />
               <aside className="adhd-report-note">
                 <strong>For families</strong>
                 <p>These notes describe this game session only. They do not determine whether a learner has ADHD. For concerns about attention or learning, talk with a qualified professional.</p>
               </aside>
               <div className="adhd-report-actions">
+                <button type="button" className="adhd-primary-button" disabled={savingReport || !guardianConsent} onClick={saveSessionReport}>{savingReport ? 'Saving report…' : 'Save activity report'}</button>
                 <button type="button" className="adhd-primary-button" onClick={() => { setResults({}); setView('games') }}>Play again <span aria-hidden="true">↻</span></button>
                 <button type="button" className="adhd-secondary-button" onClick={() => { setResults({}); setView('age'); setAge('') }}>Start a new session</button>
               </div>
+              {reportMessage && <p className="adhd-report-message" role="status">{reportMessage}</p>}
             </div>
           )}
         </div>

@@ -4,7 +4,6 @@ import Head from 'next/head'
 import {
   savePlayerData,
   validatePlayerData,
-  logStorageDebugInfo,
 } from '../../../lib/ocean-explorer-storage'
 import { getApiUrl } from '@/lib/api-url'
 
@@ -28,6 +27,10 @@ export default function OceanExplorerOnboarding() {
   const [schoolName, setSchoolName] = useState('')
   const [schoolLocation, setSchoolLocation] = useState('')
   const [contactPerson, setContactPerson] = useState('')
+  const [guardianName, setGuardianName] = useState('')
+  const [guardianEmail, setGuardianEmail] = useState('')
+  const [guardianPhone, setGuardianPhone] = useState('')
+  const [guardianConsent, setGuardianConsent] = useState(false)
 
   // Step 2 – Child info
   const [name, setName] = useState('')
@@ -37,8 +40,8 @@ export default function OceanExplorerOnboarding() {
 
   const handleStepOne = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!schoolName) {
-      setError('Please enter the school name.')
+    if (!schoolName || !guardianName.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guardianEmail.trim()) || guardianPhone.replace(/\D/g, '').length < 7 || !guardianConsent) {
+      setError('Enter the school and parent or guardian contact details, then confirm consent.')
       return
     }
     setError('')
@@ -66,6 +69,10 @@ export default function OceanExplorerOnboarding() {
       school_name: schoolName,
       school_location: schoolLocation,
       contact_person: contactPerson,
+      guardian_name: guardianName.trim(),
+      guardian_email: guardianEmail.trim(),
+      guardian_phone: guardianPhone.trim(),
+      guardian_consent: guardianConsent,
     }
 
     const playerData = {
@@ -82,9 +89,6 @@ export default function OceanExplorerOnboarding() {
     }
 
     try {
-      console.log('Attempting to save onboarding to:', `${apiUrl}/games/ocean-explorer/onboarding`)
-      console.log('Payload:', payload)
-
       const response = await fetch(`${apiUrl}/games/ocean-explorer/onboarding`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -92,9 +96,7 @@ export default function OceanExplorerOnboarding() {
         signal: AbortSignal.timeout(10000), // 10 second timeout
       })
 
-      console.log('Response status:', response.status, response.statusText)
       const responseText = await response.text()
-      console.log('Response body:', responseText)
 
       if (!response.ok) {
         throw new Error(`Server error (${response.status}): ${responseText}`)
@@ -112,8 +114,6 @@ export default function OceanExplorerOnboarding() {
       if (!saved.student_id) {
         throw new Error('Server response missing student_id')
       }
-
-      console.log('Onboarding saved successfully:', saved)
 
       // Create complete player data object
       const completePlayerData = {
@@ -139,9 +139,6 @@ export default function OceanExplorerOnboarding() {
       if (!saved1) {
         throw new Error('Failed to save data to storage')
       }
-
-      // Log debug info
-      logStorageDebugInfo()
 
       // Wait a brief moment before navigation to ensure data is committed
       setTimeout(() => {
@@ -259,6 +256,19 @@ export default function OceanExplorerOnboarding() {
                 placeholder="e.g. Ms. Sharma"
                 className="w-full px-4 py-3 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-transparent transition-all text-sm"
               />
+            </div>
+
+            <div className="border-t border-slate-100 pt-5">
+              <p className="mb-3 text-sm font-bold text-blue-800">Parent or guardian contact</p>
+              <div className="space-y-3">
+                <input aria-label="Parent or guardian name" required maxLength={120} value={guardianName} onChange={(e) => setGuardianName(e.target.value)} placeholder="Parent or guardian name" className="w-full px-4 py-3 rounded-lg border border-slate-200 text-sm" />
+                <input aria-label="Parent or guardian email" required type="email" maxLength={254} value={guardianEmail} onChange={(e) => setGuardianEmail(e.target.value)} placeholder="Email address" className="w-full px-4 py-3 rounded-lg border border-slate-200 text-sm" />
+                <input aria-label="Parent or guardian phone" required type="tel" maxLength={40} value={guardianPhone} onChange={(e) => setGuardianPhone(e.target.value)} placeholder="Phone number" className="w-full px-4 py-3 rounded-lg border border-slate-200 text-sm" />
+                <label className="flex items-start gap-3 text-sm leading-relaxed text-slate-700">
+                  <input type="checkbox" checked={guardianConsent} onChange={(e) => setGuardianConsent(e.target.checked)} className="mt-1" />
+                  <span>I am the parent or guardian and consent to saving these details and the child’s game record so Nexora can contact me about it. Existing records will remain unchanged.</span>
+                </label>
+              </div>
             </div>
 
             <button

@@ -26,19 +26,24 @@ const parseOptionalNumber = (value: unknown) => {
 router.post('/assessment/student', async (req: Request, res: Response) => {
   const name = getRequiredText(req.body.name)
   const age = parseOptionalNumber(req.body.age)
+  const guardianName = getRequiredText(req.body.guardian_name)
+  const guardianEmail = getRequiredText(req.body.guardian_email)
+  const guardianPhone = getRequiredText(req.body.guardian_phone)
 
-  if (!name || age === null || !Number.isInteger(age) || age < 1 || age > 120) {
+  if (!name || age === null || !Number.isInteger(age) || age < 1 || age > 120 ||
+      !guardianName || !guardianEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guardianEmail) ||
+      !guardianPhone || guardianPhone.replace(/\D/g, '').length < 7 || req.body.guardian_consent !== true) {
     return res.status(400).json({
-      error: 'A valid name and age between 1 and 120 are required',
+      error: 'Valid child and parent or guardian details and consent are required',
     })
   }
 
   try {
     const result = await pool.query(
-      `INSERT INTO student (name, age, gender)
-       VALUES ($1, $2, $3)
+      `INSERT INTO student (name, age, gender, guardian_name, guardian_email, guardian_phone, guardian_consent_at)
+       VALUES ($1, $2, $3, $4, $5, $6, CURRENT_TIMESTAMP)
        RETURNING student_id, name, age`,
-      [name, age, 'Not Specified']
+      [name, age, 'Not Specified', guardianName, guardianEmail, guardianPhone]
     )
 
     return res.status(201).json({
@@ -77,51 +82,35 @@ router.post('/ocean-explorer/onboarding', async (req: Request, res: Response) =>
   const schoolName = getRequiredText(req.body.school_name)
   const schoolLocation = getOptionalText(req.body.school_location)
   const contactPerson = getOptionalText(req.body.contact_person)
+  const guardianName = getRequiredText(req.body.guardian_name)
+  const guardianEmail = getRequiredText(req.body.guardian_email)
+  const guardianPhone = getRequiredText(req.body.guardian_phone)
 
-  console.log('ONBOARDING REQUEST:', {
-    playerName,
-    playerAge,
-    gender,
-    seaBuddy,
-    schoolName,
-    schoolLocation,
-    contactPerson,
-  })
-
-  if (!playerName || !schoolName || !seaBuddy) {
-    console.error('ONBOARDING VALIDATION ERROR: Missing required fields', {
-      playerName: !!playerName,
-      schoolName: !!schoolName,
-      seaBuddy: !!seaBuddy,
-    })
+  if (!playerName || !schoolName || !seaBuddy || !guardianName || !guardianEmail ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guardianEmail) ||
+      !guardianPhone || guardianPhone.replace(/\D/g, '').length < 7 || req.body.guardian_consent !== true) {
     return res.status(400).json({
-      error: 'Player name, school name, and sea buddy are required',
+      error: 'Child and parent or guardian details and consent are required',
     })
   }
 
   let client: any = null
   try {
     client = await pool.connect()
-    console.log('Database connection established')
 
     // Set statement timeout for this connection
     await client.query('SET statement_timeout TO 10000')
-    console.log('Statement timeout set to 10 seconds')
 
     await client.query('BEGIN')
-    console.log('Transaction started')
 
     let schoolId: string
-    console.log('Checking for existing school:', schoolName)
     const existingSchool = await client.query(
       `SELECT school_id FROM school WHERE school_name = $1 LIMIT 1`,
       [schoolName]
     )
-    console.log('School query result:', existingSchool.rows.length, 'records')
 
     if (existingSchool.rows.length > 0) {
       schoolId = existingSchool.rows[0].school_id
-      console.log('School exists, updating:', schoolId)
       await client.query(
         `UPDATE school
          SET location = COALESCE($1, location),
@@ -129,9 +118,7 @@ router.post('/ocean-explorer/onboarding', async (req: Request, res: Response) =>
          WHERE school_id = $3`,
         [schoolLocation, contactPerson, schoolId]
       )
-      console.log('School updated')
     } else {
-      console.log('School does not exist, creating new school')
       const newSchool = await client.query(
         `INSERT INTO school (school_name, location, contact_person)
          VALUES ($1, $2, $3)
@@ -139,25 +126,21 @@ router.post('/ocean-explorer/onboarding', async (req: Request, res: Response) =>
         [schoolName, schoolLocation, contactPerson]
       )
       schoolId = newSchool.rows[0].school_id
-      console.log('School created with ID:', schoolId)
     }
 
     const studentResult = await client.query(
-      `INSERT INTO student (name, age, gender, school_id)
-       VALUES ($1, $2, $3, $4)
+      `INSERT INTO student (name, age, gender, school_id, guardian_name, guardian_email, guardian_phone, guardian_consent_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, CURRENT_TIMESTAMP)
        RETURNING student_id`,
-      [playerName, playerAge, gender, schoolId]
+      [playerName, playerAge, gender, schoolId, guardianName, guardianEmail, guardianPhone]
     )
     const studentId = studentResult.rows[0].student_id
-    console.log('Student created with ID:', studentId)
 
     let onboardingSessionId: number | null = null
     const sessionsTableExists = await doesTableExist(client, 'ocean_explorer_sessions')
-    console.log('Ocean explorer sessions table exists:', sessionsTableExists)
 
     if (sessionsTableExists) {
       const gameSlug = await getOceanExplorerSlug(client)
-      console.log('Game slug:', gameSlug)
 
       if (gameSlug) {
         const onboardingSession = await client.query(
@@ -167,12 +150,10 @@ router.post('/ocean-explorer/onboarding', async (req: Request, res: Response) =>
           [gameSlug, playerName, playerAge, seaBuddy, 0]
         )
         onboardingSessionId = onboardingSession.rows[0].id
-        console.log('Onboarding session created with ID:', onboardingSessionId)
       }
     }
 
     await client.query('COMMIT')
-    console.log('Transaction committed successfully')
 
     return res.status(201).json({
       message: 'Onboarding saved successfully',
@@ -183,14 +164,12 @@ router.post('/ocean-explorer/onboarding', async (req: Request, res: Response) =>
   } catch (error) {
     try {
       await client.query('ROLLBACK')
-      console.log('Transaction rolled back due to error')
     } catch (rollbackErr) {
-      console.error('ROLLBACK ERROR:', rollbackErr)
+      console.error('Ocean Explorer onboarding rollback failed')
     }
 
     const err = error instanceof Error ? error : new Error(String(error))
-    console.error('ONBOARDING SAVE ERROR:', err.message)
-    console.error('Error stack:', err.stack)
+    console.error('Ocean Explorer onboarding save failed:', err.message)
 
     return res.status(500).json({
       error: 'Database error',

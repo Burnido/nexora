@@ -156,6 +156,15 @@ router.get('/learners/:learnerId/reports', async (req: Request, res: Response) =
 router.post('/learners/:learnerId/reports', async (req: Request, res: Response) => {
   try {
     if (!(await authorizeLearner(req, res))) return
+    const guardianName = typeof req.body.guardian_name === 'string' ? req.body.guardian_name.trim().slice(0, 120) : ''
+    const guardianEmail = typeof req.body.guardian_email === 'string' ? req.body.guardian_email.trim().slice(0, 254) : ''
+    const guardianPhone = typeof req.body.guardian_phone === 'string' ? req.body.guardian_phone.trim().slice(0, 40) : ''
+    if (!guardianName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guardianEmail) || guardianPhone.replace(/\D/g, '').length < 7) {
+      return res.status(400).json({ error: 'Enter a guardian name, valid email, and phone number' })
+    }
+    if (req.body.guardian_consent !== true) {
+      return res.status(400).json({ error: 'A parent or guardian must consent before saving this report' })
+    }
     const validated = validateActivityResults(req.body.activity_results)
     if (!validated) {
       return res.status(400).json({ error: 'Activity scores are invalid' })
@@ -177,8 +186,9 @@ router.post('/learners/:learnerId/reports', async (req: Request, res: Response) 
 
     const saved = await pool.query(
       `INSERT INTO public.dyscalculia_assessment_reports
-         (learner_id, activity_results, correct_answers, total_questions, ai_summary, ai_summary_consent)
-       VALUES ($1, $2::jsonb, $3, $4, $5::jsonb, $6)
+         (learner_id, activity_results, correct_answers, total_questions, ai_summary, ai_summary_consent,
+          guardian_name, guardian_email, guardian_phone, guardian_consent_at)
+       VALUES ($1, $2::jsonb, $3, $4, $5::jsonb, $6, $7, $8, $9, CURRENT_TIMESTAMP)
        RETURNING report_id, activity_results, correct_answers, total_questions,
                  ai_summary, ai_summary_consent, created_at`,
       [
@@ -188,6 +198,9 @@ router.post('/learners/:learnerId/reports', async (req: Request, res: Response) 
         validated.totalQuestions,
         aiSummary ? JSON.stringify(aiSummary) : null,
         req.body.ai_summary_consent,
+        guardianName,
+        guardianEmail,
+        guardianPhone,
       ]
     )
 

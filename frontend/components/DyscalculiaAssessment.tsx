@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { getApiUrl } from '../lib/api-url'
+import PossibilityNote from './PossibilityNote'
 
 type AgeBand = '6-7' | '8-9' | '10-12' | 'all'
 type QuestionKind = 'choice' | 'dots' | 'compare' | 'chat' | 'clock'
@@ -192,6 +193,9 @@ export default function DyscalculiaAssessment() {
   const [results, setResults] = useState<Record<string, { correct: number; total: number }>>({})
   const [savedReports, setSavedReports] = useState<SavedReport[]>([])
   const [guardianConsent, setGuardianConsent] = useState(false)
+  const [guardianName, setGuardianName] = useState('')
+  const [guardianEmail, setGuardianEmail] = useState('')
+  const [guardianPhone, setGuardianPhone] = useState('')
   const [aiSummaryConsent, setAiSummaryConsent] = useState(false)
   const [savingReport, setSavingReport] = useState(false)
   const [reportMessage, setReportMessage] = useState('')
@@ -307,6 +311,10 @@ export default function DyscalculiaAssessment() {
       setReportMessage('A parent or guardian must consent before this report is saved.')
       return
     }
+    if (!guardianName.trim() || !guardianEmail.trim() || guardianPhone.replace(/\D/g, '').length < 7) {
+      setReportMessage('Enter the parent or guardian’s name, email, and phone number before saving.')
+      return
+    }
 
     setSavingReport(true)
     setReportMessage('')
@@ -337,11 +345,18 @@ export default function DyscalculiaAssessment() {
         body: JSON.stringify({
           activity_results: results,
           ai_summary_consent: aiSummaryConsent,
+          guardian_name: guardianName.trim(),
+          guardian_email: guardianEmail.trim(),
+          guardian_phone: guardianPhone.trim(),
+          guardian_consent: guardianConsent,
         }),
       })
       setSavedReports((current) => [saved.report, ...current].slice(0, 50))
       setGuardianConsent(false)
       setAiSummaryConsent(false)
+      setGuardianName('')
+      setGuardianEmail('')
+      setGuardianPhone('')
       setReportMessage(
         saved.ai_summary_unavailable
           ? 'Your report was saved. The AI summary is unavailable right now.'
@@ -593,6 +608,7 @@ export default function DyscalculiaAssessment() {
                 <p className="text-xs font-semibold uppercase tracking-wide text-sage-800">answers correct</p>
               </div>
             </div>
+            {reportRows.length > 0 && <PossibilityNote condition="dyscalculia" className="mt-6" />}
             {reportRows.length ? (
               <ul className="mt-6 divide-y divide-sage-200 border-y border-sage-200">
                 {reportRows.map((activity) => (
@@ -606,14 +622,25 @@ export default function DyscalculiaAssessment() {
               <p className="mt-6 border-y border-sage-200 py-5 text-sage-900">No activities completed yet. Choose a game or start an assessment to build a report.</p>
             )}
             <p className="mt-5 text-sm leading-relaxed text-sage-800">
-              Activity scores summarize this session only. They do not tell whether a learner has dyscalculia and are not a diagnosis.
+              Activity scores summarize this session only. The possibility note is not a diagnosis or a score-based likelihood result.
             </p>
             {reportRows.length > 0 && (
               <div className="mt-6 border-t border-sage-200 pt-5">
                 <h4 className="font-semibold text-sage-950">Save this report</h4>
                 <p className="mt-1 text-sm leading-relaxed text-sage-800">
-                  Saving creates a private profile with the selected age group and game scores. No child name is collected. A private access key stays in this browser tab so saved reports can be reopened; the data stays in Nexora’s database until deleted.
+                  Saving stores the age group, game scores, and parent or guardian contact details in Nexora’s database so your family can be contacted about this report. Existing reports are kept.
                 </p>
+                <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                  <label className="text-sm font-medium text-sage-900">Parent or guardian name
+                    <input required maxLength={120} value={guardianName} onChange={(event) => setGuardianName(event.target.value)} className="mt-1 min-h-11 w-full border border-sage-400 bg-white px-3" />
+                  </label>
+                  <label className="text-sm font-medium text-sage-900">Email
+                    <input required type="email" maxLength={254} value={guardianEmail} onChange={(event) => setGuardianEmail(event.target.value)} className="mt-1 min-h-11 w-full border border-sage-400 bg-white px-3" />
+                  </label>
+                  <label className="text-sm font-medium text-sage-900">Phone
+                    <input required type="tel" maxLength={40} value={guardianPhone} onChange={(event) => setGuardianPhone(event.target.value)} className="mt-1 min-h-11 w-full border border-sage-400 bg-white px-3" />
+                  </label>
+                </div>
                 <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-sage-900">
                   <input
                     type="checkbox"
@@ -621,7 +648,7 @@ export default function DyscalculiaAssessment() {
                     onChange={(event) => setGuardianConsent(event.target.checked)}
                     className="mt-1 h-4 w-4 accent-sage-800"
                   />
-                  <span>I’m a parent or guardian and consent to saving this age group and activity scores in Nexora’s database.</span>
+                  <span>I’m a parent or guardian and consent to saving this report and my contact details in Nexora’s database so Nexora can contact me about it.</span>
                 </label>
                 <label className="mt-3 flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-sage-900">
                   <input
@@ -670,6 +697,7 @@ export default function DyscalculiaAssessment() {
                           <span key={id}>{activities.find((activity) => activity.id === id)?.title ?? id}: {score.correct}/{score.total}</span>
                         ))}
                       </div>
+                      <PossibilityNote condition="dyscalculia" className="mt-4" />
                       {report.ai_summary && (
                         <div className="mt-4 border-l-4 border-marigold-500 bg-sage-100 p-4">
                           <p className="font-semibold text-sage-950">AI learning summary</p>

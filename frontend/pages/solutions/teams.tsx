@@ -35,10 +35,10 @@ export default function TeamsSolution() {
         </div>
 
         <Link
-          href="/signup"
+          href="/#games"
           className="inline-block px-8 py-4 bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-bold rounded-xl transition-all shadow-lg shadow-fuchsia-500/20"
         >
-          Request Team Demo →
+          Explore activities →
         </Link>
       </main>
       <Footer />

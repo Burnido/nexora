@@ -35,10 +35,8 @@ export function savePlayerData(data: PlayerData): boolean {
     // Save to localStorage (backup)
     localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(enrichedData))
 
-    console.log('✅ Player data saved successfully', enrichedData)
     return true
   } catch (error) {
-    console.error('❌ Failed to save player data:', error)
     return false
   }
 }
@@ -53,12 +51,10 @@ export function loadPlayerData(): PlayerData | null {
 
     // Fallback to localStorage if sessionStorage is empty
     if (!rawData) {
-      console.log('⚠️ SessionStorage empty, loading from localStorage backup')
       rawData = localStorage.getItem(LOCAL_STORAGE_KEY)
     }
 
     if (!rawData) {
-      console.warn('⚠️ No player data found in storage')
       return null
     }
 
@@ -66,14 +62,11 @@ export function loadPlayerData(): PlayerData | null {
 
     // Validate required fields
     if (!data.name || !data.age || !data.buddy) {
-      console.error('❌ Invalid player data: missing required fields', data)
       return null
     }
 
-    console.log('✅ Player data loaded successfully', data)
     return data
   } catch (error) {
-    console.error('❌ Failed to load player data:', error)
     return null
   }
 }
@@ -105,7 +98,6 @@ export function validatePlayerData(data: PlayerData): { valid: boolean; errors: 
   }
 
   if (!data.student_id) {
-    console.warn('⚠️ Student ID is missing (may be created on backend)')
   }
 
   return {
@@ -121,48 +113,11 @@ export function clearPlayerData(): void {
   try {
     sessionStorage.removeItem(SESSION_STORAGE_KEY)
     localStorage.removeItem(LOCAL_STORAGE_KEY)
-    console.log('✅ Player data cleared')
-  } catch (error) {
-    console.error('❌ Failed to clear player data:', error)
+  } catch {
+    return
   }
 }
 
 /**
  * Get debug information about stored data
  */
-export function getStorageDebugInfo(): {
-  sessionStorageExists: boolean
-  localStorageExists: boolean
-  sessionStorageSize: number
-  localStorageSize: number
-} {
-  const sessionData = sessionStorage.getItem(SESSION_STORAGE_KEY)
-  const localData = localStorage.getItem(LOCAL_STORAGE_KEY)
-
-  return {
-    sessionStorageExists: !!sessionData,
-    localStorageExists: !!localData,
-    sessionStorageSize: sessionData?.length || 0,
-    localStorageSize: localData?.length || 0,
-  }
-}
-
-/**
- * Log comprehensive debug information
- */
-export function logStorageDebugInfo(): void {
-  const info = getStorageDebugInfo()
-  console.group('🔍 Ocean Explorer Storage Debug Info')
-  console.log('Session Storage Exists:', info.sessionStorageExists)
-  console.log('Local Storage Exists:', info.localStorageExists)
-  console.log('Session Storage Size:', info.sessionStorageSize, 'bytes')
-  console.log('Local Storage Size:', info.localStorageSize, 'bytes')
-
-  const playerData = loadPlayerData()
-  if (playerData) {
-    console.log('Player Data:', playerData)
-    const validation = validatePlayerData(playerData)
-    console.log('Validation Result:', validation)
-  }
-  console.groupEnd()
-}

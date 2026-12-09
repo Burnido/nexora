@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/router'
 import Head from 'next/head'
+import PossibilityNote from '../../../components/PossibilityNote'
 import {
   loadPlayerData,
   clearPlayerData,
-  logStorageDebugInfo,
 } from '../../../lib/ocean-explorer-storage'
 import { getApiUrl } from '@/lib/api-url'
 
@@ -64,7 +64,6 @@ export default function BubbleBayPlay() {
     try {
       
       // Log debug info for debugging
-      logStorageDebugInfo()
 
       // Use utility function to load player data with fallback
       const data = loadPlayerData()
@@ -323,6 +322,7 @@ export default function BubbleBayPlay() {
               <> · Average response time on correct answers: {(averageCorrectResponseTime / 1000).toFixed(2)} sec</>
             )}
           </p>
+          <PossibilityNote condition="dyslexia" className="mb-5 text-left" />
           {isSaved && (
             <div className="mb-5 border border-blue-100 bg-blue-50 p-4 text-left text-sm text-slate-700">
               {prediction ? (

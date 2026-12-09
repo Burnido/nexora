@@ -15,8 +15,8 @@ export default function Pricing() {
         'Task history',
         'Email support',
       ],
-      cta: 'Get Started',
-      link: '/signup',
+      cta: 'Explore activities',
+      link: '/#games',
     },
     {
       name: 'Pro',
@@ -31,8 +31,8 @@ export default function Pricing() {
         'Priority support',
         'Export data',
       ],
-      cta: 'Start Free Trial',
-      link: '/signup',
+      cta: 'Explore activities',
+      link: '/#games',
       highlighted: true,
     },
     {
@@ -48,8 +48,8 @@ export default function Pricing() {
         'Admin controls',
         'SSO integration',
       ],
-      cta: 'Contact Sales',
-      link: '#',
+      cta: 'Explore activities',
+      link: '/#games',
     },
   ]
 

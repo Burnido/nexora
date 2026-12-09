@@ -3,6 +3,7 @@ import Head from 'next/head'
 import Link from 'next/link'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
+import PossibilityNote from '../components/PossibilityNote'
 import { getApiUrl } from '../lib/api-url'
 
 type Profile = { learner_id: string; learner_alias: string | null; age_band: string; access_token: string }
@@ -40,6 +41,10 @@ export default function DyslexiaProgressPage() {
   const [alias, setAlias] = useState('')
   const [ageBand, setAgeBand] = useState('8-10')
   const [consent, setConsent] = useState(false)
+  const [sessionGuardianConsent, setSessionGuardianConsent] = useState(false)
+  const [guardianName, setGuardianName] = useState('')
+  const [guardianEmail, setGuardianEmail] = useState('')
+  const [guardianPhone, setGuardianPhone] = useState('')
   const [form, setForm] = useState({
     practice_date: new Date().toISOString().slice(0, 10),
     passage_difficulty: 'medium',
@@ -113,12 +118,20 @@ export default function DyslexiaProgressPage() {
           words_correct: Number(form.words_correct),
           reading_time_seconds: Number(form.reading_time_seconds),
           practice_minutes: Number(form.practice_minutes),
+          guardian_name: guardianName.trim(),
+          guardian_email: guardianEmail.trim(),
+          guardian_phone: guardianPhone.trim(),
+          guardian_consent: sessionGuardianConsent,
         }),
       })
       const data = await response.json()
       if (!response.ok) throw new Error(data.error || 'Could not save session')
       setPrediction(data.prediction)
       setNotice('Practice session saved.')
+      setGuardianName('')
+      setGuardianEmail('')
+      setGuardianPhone('')
+      setSessionGuardianConsent(false)
       setForm((current) => ({ ...current, words_attempted: '', words_correct: '', reading_time_seconds: '', practice_minutes: '' }))
       await loadSessions(profile)
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not save session') }
@@ -195,17 +208,22 @@ export default function DyslexiaProgressPage() {
               <div className="border border-navy-200 bg-white p-5"><p className="text-sm text-navy-600">Latest accuracy</p><p className="mt-2 text-3xl font-bold">{formatPercent(latest?.accuracy_percent ?? null)}</p></div>
               <div className="border border-navy-200 bg-white p-5"><p className="text-sm text-navy-600">Latest correct words / min</p><p className="mt-2 text-3xl font-bold">{formatNumber(latest?.correct_words_per_minute ?? null)}</p></div>
             </section>
+            {sessions.length > 0 && <PossibilityNote condition="dyslexia" />}
             <section className="border border-navy-200 bg-white p-6 md:p-8">
               <h2 className="mb-2 text-2xl font-bold">Log a reading session</h2>
               <p className="mb-6 text-sm text-navy-700">Accuracy = correct words ÷ attempted words. Speed is calculated as correct words per minute.</p>
               <form onSubmit={saveSession} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <label className="text-sm font-semibold">Parent or guardian name<input required maxLength={120} value={guardianName} onChange={(e) => setGuardianName(e.target.value)} className="mt-1 block w-full border border-navy-300 bg-white p-3 font-normal" /></label>
+                <label className="text-sm font-semibold">Parent or guardian email<input required type="email" maxLength={254} value={guardianEmail} onChange={(e) => setGuardianEmail(e.target.value)} className="mt-1 block w-full border border-navy-300 bg-white p-3 font-normal" /></label>
+                <label className="text-sm font-semibold">Parent or guardian phone<input required type="tel" maxLength={40} value={guardianPhone} onChange={(e) => setGuardianPhone(e.target.value)} className="mt-1 block w-full border border-navy-300 bg-white p-3 font-normal" /></label>
                 <label className="text-sm font-semibold">Practice date<input type="date" required value={form.practice_date} onChange={(e) => setForm({ ...form, practice_date: e.target.value })} className="mt-1 block w-full border border-navy-300 bg-white p-3 font-normal" /></label>
                 <label className="text-sm font-semibold">Passage difficulty<select value={form.passage_difficulty} onChange={(e) => setForm({ ...form, passage_difficulty: e.target.value })} className="mt-1 block w-full border border-navy-300 bg-white p-3 font-normal"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>
                 <label className="text-sm font-semibold">Words attempted<input type="number" required min="1" max="5000" value={form.words_attempted} onChange={(e) => setForm({ ...form, words_attempted: e.target.value })} className="mt-1 block w-full border border-navy-300 p-3 font-normal" /></label>
                 <label className="text-sm font-semibold">Words read correctly<input type="number" required min="0" max={form.words_attempted || 5000} value={form.words_correct} onChange={(e) => setForm({ ...form, words_correct: e.target.value })} className="mt-1 block w-full border border-navy-300 p-3 font-normal" /></label>
                 <label className="text-sm font-semibold">Reading time (seconds)<input type="number" required min="1" max="3600" value={form.reading_time_seconds} onChange={(e) => setForm({ ...form, reading_time_seconds: e.target.value })} className="mt-1 block w-full border border-navy-300 p-3 font-normal" /></label>
                 <label className="text-sm font-semibold">Practice minutes<input type="number" required min="0.1" max="240" step="0.1" value={form.practice_minutes} onChange={(e) => setForm({ ...form, practice_minutes: e.target.value })} className="mt-1 block w-full border border-navy-300 p-3 font-normal" /></label>
-                <button disabled={busy} className="btn sm:col-span-2 lg:col-span-3">{busy ? 'Saving…' : 'Save session'}</button>
+                <label className="flex items-start gap-3 text-sm font-normal leading-relaxed sm:col-span-2 lg:col-span-3"><input type="checkbox" checked={sessionGuardianConsent} onChange={(e) => setSessionGuardianConsent(e.target.checked)} className="mt-1" /><span>I am the learner’s parent or guardian and consent to saving these reading measures and my contact details so Nexora can contact me about this record.</span></label>
+                <button disabled={busy || !sessionGuardianConsent} className="btn sm:col-span-2 lg:col-span-3">{busy ? 'Saving…' : 'Save session'}</button>
               </form>
             </section>
             {(prediction || (latest?.predicted_next_accuracy != null)) && <section className="border border-sky-300 bg-sky-50 p-6"><h2 className="text-xl font-bold">Next-session accuracy estimate</h2><p className="mt-2 text-3xl font-bold">{formatPercent(prediction?.estimate ?? latest?.predicted_next_accuracy ?? null)}</p><p className="mt-2 text-sm text-navy-700">Recent-three-session average. Recent observed range: {formatPercent(prediction?.observed_range[0] ?? latest?.prediction_low ?? null)}–{formatPercent(prediction?.observed_range[1] ?? latest?.prediction_high ?? null)}. This is a simple estimate, not a promise; it is unavailable until three sessions are recorded.</p></section>}

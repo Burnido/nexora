@@ -160,7 +160,7 @@ const CARDS = [
           ))}
         </div>
         <div className="flex flex-wrap gap-2 mb-6">{['Attention Control','Impulse Management','Task Switching'].map(t=>(<span key={t} className="px-3 py-1 bg-slate-900/80 border border-slate-700/80 text-slate-200 text-xs rounded-full font-medium">{t}</span>))}</div>
-        <Link href="/ai" className="w-full py-3.5 bg-gradient-to-r from-emerald-400 to-teal-500 hover:opacity-90 text-white font-extrabold rounded-xl flex items-center justify-center gap-2 shadow-lg text-base hover:scale-[1.02] active:scale-[0.98] transition-all">Play Now ✨</Link>
+        <Link href="/adhd" className="w-full py-3.5 bg-gradient-to-r from-emerald-400 to-teal-500 hover:opacity-90 text-white font-extrabold rounded-xl flex items-center justify-center gap-2 shadow-lg text-base hover:scale-[1.02] active:scale-[0.98] transition-all">Play Now ✨</Link>
       </div>
     ),
   },
@@ -178,7 +178,7 @@ const CARDS = [
         </h2>
         <p className="text-sm sm:text-base text-slate-300 mb-8 leading-relaxed font-light">Create your account to unlock continuous focus tracking & AI feedback.</p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-          <Link href="/signup" className="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-extrabold rounded-xl shadow-lg transition-all hover:scale-105">Create Free Account</Link>
+          <Link href="/#games" className="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-extrabold rounded-xl shadow-lg transition-all hover:scale-105">Explore activities</Link>
           <Link href="/games" className="w-full sm:w-auto px-8 py-4 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white font-semibold rounded-xl transition-all hover:scale-105">View All Games</Link>
         </div>
       </div>

@@ -82,6 +82,12 @@ router.post('/learners/:learnerId/sessions', async (req: Request, res: Response)
   const wordsCorrect = Number(req.body.words_correct)
   const readingTimeSeconds = Number(req.body.reading_time_seconds)
   const practiceMinutes = Number(req.body.practice_minutes)
+  const guardianName = typeof req.body.guardian_name === 'string' ? req.body.guardian_name.trim().slice(0, 120) : ''
+  const guardianEmail = typeof req.body.guardian_email === 'string' ? req.body.guardian_email.trim().slice(0, 254) : ''
+  const guardianPhone = typeof req.body.guardian_phone === 'string' ? req.body.guardian_phone.trim().slice(0, 40) : ''
+  if (!guardianName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guardianEmail) || guardianPhone.replace(/\D/g, '').length < 7 || req.body.guardian_consent !== true) {
+    return res.status(400).json({ error: 'A parent or guardian must provide contact details and consent before saving this session' })
+  }
   if (
     typeof practice_date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(practice_date) ||
     !DIFFICULTIES.includes(passage_difficulty) ||
@@ -100,11 +106,12 @@ router.post('/learners/:learnerId/sessions', async (req: Request, res: Response)
     await client.query('BEGIN')
     const inserted = await client.query(
       `INSERT INTO public.reading_practice_sessions
-         (learner_id, practice_date, passage_difficulty, words_attempted, words_correct, reading_time_seconds, practice_minutes)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)
+         (learner_id, practice_date, passage_difficulty, words_attempted, words_correct, reading_time_seconds, practice_minutes,
+          guardian_name, guardian_email, guardian_phone, guardian_consent_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, CURRENT_TIMESTAMP)
        RETURNING session_id, practice_date, passage_difficulty, words_attempted, words_correct,
                  reading_time_seconds, practice_minutes, accuracy_percent, correct_words_per_minute, created_at`,
-      [req.params.learnerId, practice_date, passage_difficulty, wordsAttempted, wordsCorrect, readingTimeSeconds, practiceMinutes]
+      [req.params.learnerId, practice_date, passage_difficulty, wordsAttempted, wordsCorrect, readingTimeSeconds, practiceMinutes, guardianName, guardianEmail, guardianPhone]
     )
     const session = inserted.rows[0]
     const recent = await client.query(

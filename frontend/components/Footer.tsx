@@ -7,7 +7,7 @@ export default function Footer() {
   return (
     <footer className="border-t border-sage-900 bg-sage-950 py-16 text-cream-50 md:py-20">
       <div className="container-narrow">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-12">
           {/* Brand */}
           <div>
             <h3 className="text-xl font-bold mb-4">NEXORA</h3>
@@ -30,11 +30,6 @@ export default function Footer() {
                   Pricing
                 </Link>
               </li>
-              <li>
-                <Link href="/ai" className="text-sage-200 text-sm hover:text-marigold-200 transition-colors">
-                  AI Studio
-                </Link>
-              </li>
             </ul>
           </div>
 
@@ -50,11 +45,6 @@ export default function Footer() {
               <li>
                 <Link href="/blog" className="text-sage-200 text-sm hover:text-marigold-200 transition-colors">
                   Blog
-                </Link>
-              </li>
-              <li>
-                <Link href="/contact" className="text-sage-200 text-sm hover:text-marigold-200 transition-colors">
-                  Contact
                 </Link>
               </li>
             </ul>

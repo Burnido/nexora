@@ -20,19 +20,16 @@ export default function Header() {
             Solutions
           </Link>
           <Link
-            href="/ai"
+            href="/#games"
             className="text-sage-950 hover:opacity-60 transition-opacity text-sm font-medium"
           >
-            AI Studio
+            Activities
           </Link>
           <Link
             href="/resources"
             className="text-sage-950 hover:opacity-60 transition-opacity text-sm font-medium"
           >
             Resources
-          </Link>
-          <Link href="/signin" className="btn text-sm">
-            Sign In
           </Link>
         </div>
 
@@ -61,14 +58,11 @@ export default function Header() {
             <Link href="/solutions" className="text-sage-950 text-sm font-medium">
               Solutions
             </Link>
-            <Link href="/ai" className="text-sage-950 text-sm font-medium">
-              AI Studio
+            <Link href="/#games" className="text-sage-950 text-sm font-medium" onClick={() => setIsMenuOpen(false)}>
+              Activities
             </Link>
             <Link href="/resources" className="text-sage-950 text-sm font-medium">
               Resources
-            </Link>
-            <Link href="/signin" className="btn text-sm w-full text-center">
-              Sign In
             </Link>
           </div>
         </div>
