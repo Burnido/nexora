@@ -2,7 +2,16 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { getApiUrl } from '../lib/api-url'
 
 type Specialty = 'dyscalculia' | 'dyslexia' | 'dysgraphia' | 'adhd'
-type Therapist = { id: string; name: string; phone: string; specialties: Specialty[] }
+type Therapist = {
+  id: string
+  name: string
+  role: string
+  phone: string
+  location: string
+  specialties: Specialty[]
+  sourceUrl: string
+  sourceKind: 'nexora' | 'public'
+}
 
 const specialties: Array<{ id: Specialty; label: string; description: string }> = [
   { id: 'dyscalculia', label: 'Dyscalculia', description: 'Number sense and math learning support' },
@@ -43,7 +52,7 @@ export default function TherapistDirectory() {
           <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-sage-700">One-on-one support</p>
           <h2 id="therapists-title" className="text-heading mb-4 text-sage-950">Find a therapist</h2>
           <p className="text-lg leading-relaxed text-sage-800">
-            Browse verified therapist listings by area of support. Call a therapist to ask about availability and one-on-one sessions.
+            Find Delhi NCR clinics and specialists by area of support. Contact them directly to confirm services, availability, and qualifications.
           </p>
         </div>
 
@@ -64,9 +73,9 @@ export default function TherapistDirectory() {
           <p className="border border-red-300 bg-white p-6 text-red-800" role="alert">{loadError}</p>
         ) : filteredTherapists.length === 0 ? (
           <div className="border border-sage-300 bg-white p-6 md:p-8">
-            <h3 className="text-lg font-semibold text-sage-950">No verified therapists listed yet</h3>
+            <h3 className="text-lg font-semibold text-sage-950">No listings in this area yet</h3>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-sage-800">
-              Listings will appear here once therapist profiles, specialties, and contact numbers have been added and verified.
+              Try another support area. We’ll show listings when a provider has a publicly available contact number.
             </p>
           </div>
         ) : (
@@ -74,6 +83,11 @@ export default function TherapistDirectory() {
             {filteredTherapists.map((therapist) => (
               <article key={therapist.id} className="flex flex-col border border-sage-300 bg-white p-6">
                 <h3 className="text-xl font-semibold text-sage-950">{therapist.name}</h3>
+                <p className="mt-1 text-sm text-sage-700">{therapist.role}</p>
+                {therapist.location && <p className="mt-2 text-sm text-sage-700">📍 {therapist.location}</p>}
+                <span className={`mt-3 w-fit px-2.5 py-1 text-xs font-semibold ${therapist.sourceKind === 'nexora' ? 'bg-sage-100 text-sage-900' : 'bg-marigold-100 text-marigold-950'}`}>
+                  {therapist.sourceKind === 'nexora' ? 'Nexora listed' : 'Public listing'}
+                </span>
                 <div className="mt-4 flex flex-wrap gap-2" aria-label="Specialties">
                   {therapist.specialties.map((specialtyId) => {
                     const specialty = specialties.find((entry) => entry.id === specialtyId)
@@ -83,13 +97,14 @@ export default function TherapistDirectory() {
                 <a href={`tel:${therapist.phone.replace(/[^\d+]/g, '')}`} className="mt-6 inline-flex min-h-11 w-fit items-center border-b border-sage-700 pb-1 text-sm font-semibold text-sage-900 hover:border-marigold-700 hover:text-marigold-800">
                   Call {therapist.phone} <span className="ml-2" aria-hidden="true">→</span>
                 </a>
+                {therapist.sourceUrl && <a href={therapist.sourceUrl} target="_blank" rel="noreferrer" className="mt-3 w-fit text-xs text-sage-700 underline underline-offset-4 hover:text-sage-950">View source listing</a>}
               </article>
             ))}
           </div>
         )}
 
         <p className="mt-8 max-w-3xl text-sm leading-relaxed text-sage-700">
-          Nexora provides these listings for families to contact directly. Please confirm each therapist’s qualifications, services, and availability with them.
+          Public listings link to their published source pages. Nexora does not endorse providers or confirm current availability; please verify credentials, services, and contact details directly before booking.
         </p>
       </div>
     </section>
